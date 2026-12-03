@@ -8,7 +8,7 @@
     ///
     /// Inside an extension, use `view` inline (`view.pointer`, `view.count`, or as an argument):
     /// a `~Copyable` requirement read through a protocol is a borrow and cannot be bound with `let`
-    /// (rule-codes/Issues#215).
+    /// (rule-codes/toolchain-issues#28).
     public protocol _PathProtocol: ~Copyable {
 
         /// Creates a path of `count` code units, which `body` initialises; the conformer writes the NUL.
