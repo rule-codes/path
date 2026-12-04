@@ -20,10 +20,6 @@ let package = Package(
             name: "Path Foundation Integration",
             targets: ["Path Foundation Integration"]
         ),
-        .library(
-            name: "Path Test Support",
-            targets: ["Path Test Support"]
-        ),
     ],
     dependencies: [
         .package(
@@ -47,25 +43,16 @@ let package = Package(
             url: "https://github.com/rule-codes/error",
             branch: "main"
         ),
+        .package(
+            url: "https://github.com/rule-codes/cardinal",
+            branch: "main"
+        ),
+        .package(
+            url: "https://github.com/rule-codes/ordinal",
+            branch: "main"
+        ),
     ],
     targets: [
-        .testTarget(
-            name: "Absorbed swift-path-tagged Tests",
-            dependencies: [
-                .target(name: "Path"),
-                .product(name: "String", package: "string"),
-                .product(name: "Tagged", package: "tagged"),
-            ],
-            path: "Tests/Absorbed swift-path-tagged"
-        ),
-        .testTarget(
-            name: "Absorbed swift-path-error Tests",
-            dependencies: [
-                .target(name: "Path"),
-                .product(name: "Error", package: "error"),
-            ],
-            path: "Tests/Absorbed swift-path-error"
-        ),
         .target(
             name: "Path",
             dependencies: [
@@ -74,6 +61,8 @@ let package = Package(
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Ownership", package: "ownership"),
                 .product(name: "Error", package: "error"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Ordinal", package: "ordinal"),
             ],
             swiftSettings: [
                 .define(
@@ -93,24 +82,15 @@ let package = Package(
             name: "Path Foundation Integration Tests",
             dependencies: [.target(name: "Path Foundation Integration")]
         ),
-        .target(
-            name: "Path Test Support",
-            dependencies: [
-                .target(name: "Path"),
-                .product(
-                    name: "Tagged Test Support",
-                    package: "tagged"
-                ),
-            ],
-            path: "Tests/Support"
-        ),
         .testTarget(
             name: "Path Tests",
             dependencies: [
                 .product(name: "Binary", package: "binary"),
                 .product(name: "Ownership", package: "ownership"),
+                .product(name: "String", package: "string"),
+                .product(name: "Tagged", package: "tagged"),
+                .product(name: "Error", package: "error"),
                 .target(name: "Path"),
-                .target(name: "Path Test Support"),
             ]
         ),
     ],

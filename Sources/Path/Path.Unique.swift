@@ -1,5 +1,6 @@
 #if PATH_AVAILABLE && (os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS) || os(Linux) || os(Android) || os(OpenBSD) || os(Windows))
 
+    public import Cardinal
     public import String
 
     extension Path {
@@ -11,7 +12,10 @@
         /// buffer for every entry.
         @frozen
         @safe
-        public struct Unique: ~Copyable, @unsafe @unchecked Sendable {
+        // swift-linter:disable:next unchecked sendable without reason
+        // REASON: the path owns `_base` alone: it is `~Copyable`, so one value at a time reaches the buffer,
+        // and a value sent to another thread takes the buffer with it.
+        public struct Unique: ~Copyable, @unchecked Sendable {
 
             @usableFromInline
             internal var _base: UnsafeMutablePointer<Char>
@@ -40,7 +44,8 @@
     extension Path.Unique: _PathProtocol {
 
         @inlinable
-        public init(count: Int, initializingWith body: (UnsafeMutablePointer<Path.Char>) -> Void) {
+        public init(count: Cardinal, initializingWith body: (UnsafeMutablePointer<Path.Char>) -> Void) {
+            let count = Int(bitPattern: count)
             let base = UnsafeMutablePointer<Path.Char>.allocate(capacity: count + 1)
             unsafe body(base)
             unsafe base[count] = String::String.terminator
@@ -53,7 +58,7 @@
         @inlinable
         public var view: Path.Borrowed {
             @_lifetime(borrow self) borrowing get {
-                let view = unsafe Path.Borrowed(UnsafePointer(_base), count: _count)
+                let view = unsafe Path.Borrowed(UnsafePointer(_base), count: Cardinal(UInt(_count)))
                 return unsafe _overrideLifetime(view, borrowing: self)
             }
         }
@@ -64,7 +69,8 @@
         /// Takes ownership of a NUL-terminated buffer of `count` code units, allocated with
         /// `UnsafeMutablePointer.allocate`.
         @inlinable
-        public init(adopting pointer: UnsafeMutablePointer<Path.Char>, count: Int) {
+        public init(adopting pointer: UnsafeMutablePointer<Path.Char>, count: Cardinal) {
+            let count = Int(bitPattern: count)
             #if DEBUG
                 precondition(
                     unsafe pointer[count] == String::String.terminator,
@@ -115,10 +121,28 @@
 
         /// Shortens the path to its first `count` code units, keeping the buffer.
         @inlinable
-        public mutating func truncate(to count: Int) {
+        public mutating func truncate(to count: Cardinal) {
+            let count = Int(bitPattern: count)
             precondition(count >= 0 && count <= _count, "Path.Unique.truncate: count out of range")
             _count = count
             unsafe _base[_count] = String::String.terminator
+        }
+    }
+
+    extension Path.Unique {
+
+        @_disfavoredOverload
+        @available(*, deprecated, message: "rewrite: Unique.init(adopting: $0, count: Cardinal(UInt($1)))")
+        @inlinable
+        public init<Count: BinaryInteger>(adopting pointer: UnsafeMutablePointer<Path.Char>, count: Count) {
+            unsafe self.init(adopting: pointer, count: Cardinal(UInt(count)))
+        }
+
+        @_disfavoredOverload
+        @available(*, deprecated, message: "rewrite: truncate(to: Cardinal(UInt($0)))")
+        @inlinable
+        public mutating func truncate<Count: BinaryInteger>(to count: Count) {
+            truncate(to: Cardinal(UInt(count)))
         }
     }
 

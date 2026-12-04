@@ -36,26 +36,4 @@
         public var count: Int { underlying.count }
     }
 
-    extension Tagged where Underlying == Path.Unique, Tag: ~Copyable & ~Escapable {
-
-        @inlinable
-        public init(adopting pointer: UnsafeMutablePointer<Path.Char>, count: Int) {
-            unsafe self.init(_unchecked: Path.Unique(adopting: pointer, count: count))
-        }
-
-        @inlinable
-        public init(copying view: borrowing String::String.Borrowed) {
-            self.init(_unchecked: Path.Unique(copying: view))
-        }
-
-        @inlinable
-        public var count: Int { underlying.count }
-
-        @unsafe
-        @inlinable
-        public consuming func take() -> (pointer: UnsafeMutablePointer<Path.Char>, count: Int) {
-            unsafe self.map { (path: consuming Path.Unique) in unsafe path.take() }.underlying
-        }
-    }
-
 #endif

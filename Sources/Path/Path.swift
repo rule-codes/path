@@ -1,5 +1,6 @@
 #if PATH_AVAILABLE && (os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS) || os(Linux) || os(Android) || os(OpenBSD) || os(Windows))
 
+    public import Cardinal
     public import String
 
     /// A path: platform code units, NUL-terminated, with no interior NUL.
@@ -10,6 +11,9 @@
     /// swift-iso-9945 and swift-windows-32 add.
     @frozen
     @safe
+    // swift-linter:disable:next unchecked sendable without reason
+    // REASON: `_storage` is a `ManagedBuffer`, a class, which is not `Sendable`. Its header and elements are
+    // written once, in `init(count:initializingWith:)`, before the path is visible, and never again.
     public struct Path: @unchecked Sendable {
 
         @usableFromInline
@@ -26,7 +30,8 @@
     extension Path: _PathProtocol {
 
         @inlinable
-        public init(count: Int, initializingWith body: (UnsafeMutablePointer<Char>) -> Void) {
+        public init(count: Cardinal, initializingWith body: (UnsafeMutablePointer<Char>) -> Void) {
+            let count = Int(bitPattern: count)
             let storage = ManagedBuffer<Int, Char>.create(minimumCapacity: count + 1) { _ in count }
             unsafe storage.withUnsafeMutablePointerToElements { base in
                 unsafe body(base)
@@ -42,7 +47,7 @@
         public var view: Borrowed {
             @_lifetime(borrow self) borrowing get {
                 let base = unsafe _storage.withUnsafeMutablePointerToElements { unsafe UnsafePointer($0) }
-                let view = unsafe Borrowed(base, count: _storage.header)
+                let view = unsafe Borrowed(base, count: Cardinal(UInt(_storage.header)))
                 return unsafe _overrideLifetime(view, borrowing: self)
             }
         }
@@ -57,7 +62,7 @@
 
         @inlinable
         public func hash(into hasher: inout Hasher) {
-            hashCodeUnits(into: &hasher)
+            combine(into: &hasher)
         }
     }
 
@@ -90,7 +95,7 @@
             do throws(Path.Error) {
                 try self.init(validating: value)
             } catch {
-                fatalError("Invalid path literal: \(value) (\(error))")
+                preconditionFailure("Invalid path literal: \(value) (\(error))")
             }
         }
     }

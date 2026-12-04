@@ -12,7 +12,7 @@
     public protocol _PathProtocol: ~Copyable {
 
         /// Creates a path of `count` code units, which `body` initialises; the conformer writes the NUL.
-        init(count: Int, initializingWith body: (UnsafeMutablePointer<Path.Char>) -> Void)
+        init(count: Cardinal, initializingWith body: (UnsafeMutablePointer<Path.Char>) -> Void)
 
         /// The number of code units, without the NUL.
         var count: Int { get }
@@ -30,6 +30,8 @@
 
 #if PATH_AVAILABLE && (os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS) || os(Linux) || os(Android) || os(OpenBSD) || os(Windows))
 
+    public import Cardinal
+    public import Ordinal
     public import String
 
     extension _PathProtocol where Self: ~Copyable {
@@ -39,7 +41,7 @@
         public init(copying view: borrowing Path.Borrowed) {
             let pointer = unsafe view.pointer
             let count = view.count
-            unsafe self.init(count: count) { unsafe $0.initialize(from: pointer, count: count) }
+            unsafe self.init(count: Cardinal(UInt(count))) { unsafe $0.initialize(from: pointer, count: count) }
         }
 
         /// A copy of a string's code units.
@@ -47,13 +49,13 @@
         public init(copying view: borrowing String::String.Borrowed) {
             let pointer = unsafe view.pointer
             let count = view.length
-            unsafe self.init(count: count) { unsafe $0.initialize(from: pointer, count: count) }
+            unsafe self.init(count: Cardinal(UInt(count))) { unsafe $0.initialize(from: pointer, count: count) }
         }
 
         /// A copy of `span`'s code units.
         @inlinable
         public init(_ span: Swift::Span<Path.Char>) {
-            unsafe self.init(count: span.count) { base in
+            unsafe self.init(count: Cardinal(UInt(span.count))) { base in
                 for index in 0..<span.count {
                     unsafe base[index] = span[index]
                 }
@@ -74,7 +76,7 @@
             let prefixCount = prefix.count
             let suffixPointer = unsafe suffix.pointer
             let suffixCount = suffix.count
-            return unsafe Self(count: prefixCount + gap + suffixCount) { base in
+            return unsafe Self(count: Cardinal(UInt(prefixCount + gap + suffixCount))) { base in
                 unsafe base.initialize(from: prefixPointer, count: prefixCount)
                 if let separator {
                     unsafe base[prefixCount] = separator
@@ -85,19 +87,22 @@
 
         /// The first `count` code units of this path.
         @inlinable
-        public borrowing func prefix(_ count: Int) -> Self {
+        public borrowing func prefix(_ count: Cardinal) -> Self {
+            let units = count
+            let count = Int(bitPattern: count)
             precondition(count >= 0 && count <= view.count, "Path.prefix: count out of range")
             let pointer = unsafe view.pointer
-            return unsafe Self(count: count) { unsafe $0.initialize(from: pointer, count: count) }
+            return unsafe Self(count: units) { unsafe $0.initialize(from: pointer, count: count) }
         }
 
         /// The code units from `start` to the end of this path.
         @inlinable
-        public borrowing func suffix(from start: Int) -> Self {
+        public borrowing func suffix(from start: Ordinal) -> Self {
+            let start = Int(bitPattern: start)
             precondition(start >= 0 && start <= view.count, "Path.suffix: start out of range")
             let pointer = unsafe view.pointer + start
             let count = view.count - start
-            return unsafe Self(count: count) { unsafe $0.initialize(from: pointer, count: count) }
+            return unsafe Self(count: Cardinal(UInt(count))) { unsafe $0.initialize(from: pointer, count: count) }
         }
     }
 
@@ -114,7 +119,8 @@
 
         /// The code unit at `index`.
         @inlinable
-        public borrowing func unit(at index: Int) -> Path.Char {
+        public borrowing func unit(at index: Ordinal) -> Path.Char {
+            let index = Int(bitPattern: index)
             precondition(index >= 0 && index < view.count, "Path.unit(at:): index out of range")
             return unsafe view.pointer[index]
         }
@@ -126,15 +132,12 @@
             guard count == other.view.count else { return false }
             let lhs = unsafe view.pointer
             let rhs = unsafe other.view.pointer
-            for index in 0..<count where unsafe lhs[index] != rhs[index] {
-                return false
-            }
-            return true
+            return !(0..<count).contains { unsafe lhs[$0] != rhs[$0] }
         }
 
         /// Feeds the code units to `hasher`.
         @inlinable
-        public borrowing func hashCodeUnits(into hasher: inout Hasher) {
+        public borrowing func combine(into hasher: inout Hasher) {
             let count = view.count
             hasher.combine(count)
             unsafe hasher.combine(
@@ -143,6 +146,46 @@
                     count: count * MemoryLayout<Path.Char>.stride
                 )
             )
+        }
+    }
+
+    extension _PathProtocol where Self: ~Copyable {
+
+        @_disfavoredOverload
+        @available(*, deprecated, message: "rewrite: Self.init(count: Cardinal(UInt($0)), initializingWith: $1)")
+        @inlinable
+        public init<Count: BinaryInteger>(
+            count: Count,
+            initializingWith body: (UnsafeMutablePointer<Path.Char>) -> Void
+        ) {
+            unsafe self.init(count: Cardinal(UInt(count)), initializingWith: body)
+        }
+
+        @_disfavoredOverload
+        @available(*, deprecated, message: "rewrite: prefix(Cardinal(UInt($0)))")
+        @inlinable
+        public borrowing func prefix<Count: BinaryInteger>(_ count: Count) -> Self {
+            prefix(Cardinal(UInt(count)))
+        }
+
+        @_disfavoredOverload
+        @available(*, deprecated, message: "rewrite: suffix(from: Ordinal(UInt($0)))")
+        @inlinable
+        public borrowing func suffix<Position: BinaryInteger>(from start: Position) -> Self {
+            suffix(from: Ordinal(UInt(start)))
+        }
+
+        @_disfavoredOverload
+        @available(*, deprecated, message: "rewrite: unit(at: Ordinal(UInt($0)))")
+        @inlinable
+        public borrowing func unit<Position: BinaryInteger>(at index: Position) -> Path.Char {
+            unit(at: Ordinal(UInt(index)))
+        }
+
+        @available(*, deprecated, renamed: "combine(into:)")
+        @inlinable
+        public borrowing func hashCodeUnits(into hasher: inout Hasher) {
+            combine(into: &hasher)
         }
     }
 

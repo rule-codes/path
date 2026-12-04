@@ -3,8 +3,18 @@ import Testing
 
 #if os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS) || os(Linux) || os(Android) || os(OpenBSD) || os(Windows)
 
-    @Suite
-    struct Path_Protocol_Tests {
+    extension `Path Tests` {
+        @Suite
+        struct Conformance {}
+
+        @Suite
+        struct Unique {}
+
+        @Suite
+        struct Small {}
+    }
+
+    extension `Path Tests`.Conformance {
 
         @Test
         func `text round-trips through every store`() throws {
@@ -72,6 +82,42 @@ import Testing
         }
 
         @Test
+        func `text outside ASCII is kept, and only C0 controls and DEL are refused`() throws {
+            for text in ["/tmp/é", "/tmp/\u{85}", "/tmp/\u{1F4C1}", "/tmp/\u{FF0F}"] {
+                let path = try Path(validating: text)
+                #expect(path.string == text)
+                #if os(Windows)
+                    #expect(path.count == text.utf16.count)
+                #else
+                    #expect(path.count == text.utf8.count)
+                #endif
+            }
+            #expect(throws: Path.Error.containsControlCharacters) { _ = try Path(validating: "é\u{1F}") }
+            #expect(throws: Path.Error.containsInteriorNUL) { _ = try Path(validating: "é\u{0}\n") }
+        }
+
+        @Test
+        func `unit at a position, and the last separator`() throws {
+            let path = try Path(validating: "/usr/lib")
+            #expect(path.unit(at: 4) == 0x2F)
+            #expect(Path.Scan.last(in: path.content, primary: 0x2F) == 4)
+            #expect(Path.Scan.last(in: path.content, primary: 0x5C, alt: 0x2F) == 4)
+            #expect(Path.Scan.last(in: path.content, primary: 0x5C) == nil)
+        }
+
+        @Test
+        func `combine feeds the same hash for every store`() throws {
+            let shared = try Path(validating: "/a/b")
+            let small = try Path.Small<8>(validating: "/a/b")
+            var a = Hasher()
+            var b = Hasher()
+            shared.combine(into: &a)
+            small.combine(into: &b)
+            #expect(a.finalize() == b.finalize())
+            #expect(shared.hashValue == small.hashValue)
+        }
+
+        @Test
         func `isEqual compares across stores`() throws {
             let shared = try Path(validating: "/a/b")
             let unique = try Path.Unique(validating: "/a/b")
@@ -85,8 +131,7 @@ import Testing
         }
     }
 
-    @Suite
-    struct Path_Unique_Tests {
+    extension `Path Tests`.Unique {
 
         @Test
         func `push grows the buffer and truncate keeps it`() throws {
@@ -107,15 +152,14 @@ import Testing
             let path = try Path.Unique(validating: "/x")
             let (pointer, count) = unsafe path.take()
             #expect(count == 2)
-            let again = unsafe Path.Unique(adopting: pointer, count: count)
+            let again = unsafe Path.Unique(adopting: pointer, count: Cardinal(UInt(count)))
             #expect(again.string == "/x")
             let shared = again.shared()
             #expect(shared.string == "/x")
         }
     }
 
-    @Suite
-    struct Path_Small_Tests {
+    extension `Path Tests`.Small {
 
         @Test
         func `short paths stay inline, long ones spill`() throws {

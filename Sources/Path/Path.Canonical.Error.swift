@@ -2,6 +2,7 @@
 
     public import Error
 
+    @available(*, deprecated, message: "rewrite: Error::Error")
     public typealias PathPlatformError = Error::Error
 
     extension Path.Canonical {
@@ -10,7 +11,7 @@
 
             case path(Path.Resolution.Error)
 
-            case platform(PathPlatformError)
+            case platform(Error::Error)
         }
     }
 

@@ -1,5 +1,6 @@
 #if PATH_AVAILABLE && (os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS) || os(Linux) || os(Android) || os(OpenBSD) || os(Windows))
 
+    public import Cardinal
     public import String
 
     extension Path {
@@ -8,7 +9,7 @@
         /// A longer path spills to one ``Path`` block.
         @frozen
         @safe
-        public struct Small<let capacity: Int>: @unchecked Sendable {
+        public struct Small<let capacity: Int>: Sendable {
 
             @usableFromInline
             internal var _inline: InlineArray<capacity, Char>
@@ -24,7 +25,9 @@
     extension Path.Small: _PathProtocol {
 
         @inlinable
-        public init(count: Int, initializingWith body: (UnsafeMutablePointer<Path.Char>) -> Void) {
+        public init(count: Cardinal, initializingWith body: (UnsafeMutablePointer<Path.Char>) -> Void) {
+            let units = count
+            let count = Int(bitPattern: count)
             var inline = InlineArray<capacity, Path.Char>(repeating: String::String.terminator)
             if count < capacity {
                 var units = inline.mutableSpan
@@ -34,7 +37,7 @@
                 }
                 self._spill = nil
             } else {
-                self._spill = unsafe Path(count: count, initializingWith: body)
+                self._spill = unsafe Path(count: units, initializingWith: body)
             }
             self._inline = inline
             self._count = count
@@ -48,7 +51,7 @@
             @_lifetime(borrow self) borrowing get {
                 if let spill = _spill {
                     let pointer = unsafe spill._storage.withUnsafeMutablePointerToElements { unsafe UnsafePointer($0) }
-                    let view = unsafe Path.Borrowed(pointer, count: _count)
+                    let view = unsafe Path.Borrowed(pointer, count: Cardinal(UInt(_count)))
                     return unsafe _overrideLifetime(view, borrowing: self)
                 }
                 let pointer = _inline.span.withUnsafeBufferPointer { buffer in
@@ -57,7 +60,7 @@
                     }
                     return unsafe base
                 }
-                let view = unsafe Path.Borrowed(pointer, count: _count)
+                let view = unsafe Path.Borrowed(pointer, count: Cardinal(UInt(_count)))
                 return unsafe _overrideLifetime(view, borrowing: self)
             }
         }
@@ -72,7 +75,7 @@
 
         @inlinable
         public func hash(into hasher: inout Hasher) {
-            hashCodeUnits(into: &hasher)
+            combine(into: &hasher)
         }
     }
 

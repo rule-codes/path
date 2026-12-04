@@ -3,8 +3,12 @@
     import Path
     import Testing
 
-    @Suite
-    struct Path_Tests {
+    extension `Path Tests` {
+        @Suite
+        struct Canonical {}
+    }
+
+    extension `Path Tests`.Canonical {
 
         @Test
         func `path failures preserve resolution identity and description`() {

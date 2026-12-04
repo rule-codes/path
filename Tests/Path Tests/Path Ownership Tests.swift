@@ -4,8 +4,12 @@ import Testing
 
 #if os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS) || os(Linux) || os(Android) || os(OpenBSD) || os(Windows)
 
-    @Suite
-    struct Path_Ownership_Tests {
+    extension `Path Tests` {
+        @Suite
+        struct Borrow {}
+    }
+
+    extension `Path Tests`.Borrow {
 
         @Test
         func `Path conforms to Ownership.Borrow.Protocol`() {

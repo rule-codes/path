@@ -1,5 +1,7 @@
 #if PATH_AVAILABLE && (os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS) || os(Linux) || os(Android) || os(OpenBSD) || os(Windows))
 
+    public import Cardinal
+
     extension Path {
 
         /// Why text is not a path.
@@ -37,22 +39,20 @@
         @inlinable
         public init(validating string: Swift::String) throws(Path.Error) {
             guard !string.isEmpty else { throw .empty }
-            var count = 0
-            for scalar in string.unicodeScalars {
-                if scalar.value == 0 { throw .containsInteriorNUL }
-                if scalar.value < 0x20 || scalar.value == 0x7F { throw .containsControlCharacters }
-                if let units = Path.Codec.encode(scalar) {
-                    count += units.count
-                }
+            #if os(Windows)
+                let units = string.utf16
+            #else
+                let units = string.utf8
+            #endif
+            for unit in units {
+                if unit == 0 { throw .containsInteriorNUL }
+                if unit < 0x20 || unit == 0x7F { throw .containsControlCharacters }
             }
-            unsafe self.init(count: count) { base in
+            unsafe self.init(count: Cardinal(UInt(units.count))) { base in
                 var index = 0
-                for scalar in string.unicodeScalars {
-                    guard let units = Path.Codec.encode(scalar) else { continue }
-                    for unit in units {
-                        unsafe base[index] = unit
-                        index += 1
-                    }
+                for unit in units {
+                    unsafe base[index] = unit
+                    index += 1
                 }
             }
         }

@@ -1,5 +1,6 @@
 #if PATH_AVAILABLE && (os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS) || os(Linux) || os(Android) || os(OpenBSD) || os(Windows))
 
+    public import Cardinal
     internal import String
     public import Ownership
 
@@ -10,19 +11,31 @@
         @safe
         public struct Borrowed: ~Copyable, ~Escapable {
 
+            @unsafe
             public let pointer: UnsafePointer<Char>
 
             public let count: Int
 
             @inlinable
             @_lifetime(borrow pointer)
-            public init(_ pointer: UnsafePointer<Path.Char>, count: Int) {
+            public init(_ pointer: UnsafePointer<Path.Char>, count: Cardinal) {
                 #if DEBUG
                     unsafe Self.debugValidateTermination(pointer)
                 #endif
                 unsafe (self.pointer = pointer)
-                self.count = count
+                self.count = Int(bitPattern: count)
             }
+        }
+    }
+
+    extension Path.Borrowed {
+
+        @_disfavoredOverload
+        @available(*, deprecated, message: "rewrite: Borrowed.init($0, count: Cardinal(UInt($1)))")
+        @inlinable
+        @_lifetime(borrow pointer)
+        public init<Count: BinaryInteger>(_ pointer: UnsafePointer<Path.Char>, count: Count) {
+            unsafe self.init(pointer, count: Cardinal(UInt(count)))
         }
     }
 

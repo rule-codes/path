@@ -28,13 +28,21 @@
         }
 
         @inlinable
-        public func mapBody<NewBody: Swift::Error>(
-            _ transform: (Body) -> NewBody
+        public func map<NewBody: Swift::Error>(
+            body transform: (Body) -> NewBody
         ) -> Path.String.Error<NewBody> {
             switch self {
             case .conversion(let e): return .conversion(e)
             case .body(let e): return .body(transform(e))
             }
+        }
+
+        @available(*, deprecated, renamed: "map(body:)")
+        @inlinable
+        public func mapBody<NewBody: Swift::Error>(
+            _ transform: (Body) -> NewBody
+        ) -> Path.String.Error<NewBody> {
+            map(body: transform)
         }
     }
 #endif
