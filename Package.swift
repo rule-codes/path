@@ -86,6 +86,7 @@ let package = Package(
             name: "Path Tests",
             dependencies: [
                 .product(name: "Binary", package: "binary"),
+                .product(name: "Binary Standard Library Integration", package: "binary"),
                 .product(name: "Ownership", package: "ownership"),
                 .product(name: "String", package: "string"),
                 .product(name: "Tagged", package: "tagged"),

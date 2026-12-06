@@ -86,10 +86,14 @@
 
 #endif
 
-#if PATH_AVAILABLE && (os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS) || os(Linux) || os(Android) || os(OpenBSD))
+#if PATH_AVAILABLE && (os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS) || os(Linux) || os(Android) || os(OpenBSD) || os(Windows))
 
     extension Path: ExpressibleByStringLiteral {
 
+        /// The path a literal spells, held to ``Path/Protocol/init(validating:)``.
+        ///
+        /// On Windows each `/` becomes `\`, except in a path that begins `\\?\`, which Win32 passes
+        /// to the file system without parsing.
         @inlinable
         public init(stringLiteral value: Swift::String) {
             do throws(Path.Error) {
@@ -97,6 +101,21 @@
             } catch {
                 preconditionFailure("Invalid path literal: \(value) (\(error))")
             }
+            #if os(Windows)
+                let content = self.content
+                let verbatim =
+                    content.count >= 4
+                    && content[0] == 0x5C && content[1] == 0x5C && content[2] == 0x3F && content[3] == 0x5C
+                if !verbatim {
+                    let source = self
+                    self = unsafe Path(count: Cardinal(UInt(source.count))) { base in
+                        let units = source.content
+                        for index in units.indices {
+                            unsafe base[index] = units[index] == 0x2F ? 0x5C : units[index]
+                        }
+                    }
+                }
+            #endif
         }
     }
 

@@ -25,7 +25,7 @@
             for (index, string) in strings.enumerated() {
                 let buffer: UnsafeMutablePointer<Path.Char>
                 do throws(Path.String.Conversion.Error) {
-                    try unsafe (buffer = _allocateBuffer(string, index: index, count: &unusedCount))
+                    try unsafe buffer = _allocateBuffer(string, index: index, count: &unusedCount)
                 } catch {
                     throw .conversion(error)
                 }
@@ -38,7 +38,7 @@
             defer { unsafe pointerArray.deallocate() }
 
             for i in unsafe (0..<buffers.count) {
-                unsafe (pointerArray[i] = UnsafePointer(buffers[i]))
+                unsafe pointerArray[i] = UnsafePointer(buffers[i])
             }
             unsafe pointerArray[strings.count] = nil
 
@@ -63,7 +63,7 @@
             for (index, string) in strings.enumerated() {
                 let buffer: UnsafeMutablePointer<Path.Char>
                 do throws(Path.String.Conversion.Error) {
-                    try unsafe (buffer = _allocateBuffer(string, index: index, count: &unusedCount))
+                    try unsafe buffer = _allocateBuffer(string, index: index, count: &unusedCount)
                 } catch {
                     throw .conversion(error)
                 }
@@ -76,7 +76,7 @@
             defer { unsafe pointerArray.deallocate() }
 
             for i in unsafe (0..<buffers.count) {
-                unsafe (pointerArray[i] = UnsafePointer(buffers[i]))
+                unsafe pointerArray[i] = UnsafePointer(buffers[i])
             }
             unsafe pointerArray[strings.count] = nil
 
@@ -105,7 +105,7 @@
             defer { unsafe pointerArray.deallocate() }
 
             for i in unsafe (0..<buffers.count) {
-                unsafe (pointerArray[i] = UnsafePointer(buffers[i]))
+                unsafe pointerArray[i] = UnsafePointer(buffers[i])
             }
             unsafe pointerArray[strings.count] = nil
 
@@ -138,7 +138,7 @@
             for (index, string) in strings1.enumerated() {
                 let buffer: UnsafeMutablePointer<Path.Char>
                 do throws(Path.String.Conversion.Error) {
-                    try unsafe (buffer = _allocateBuffer(string, index: index, count: &unusedCount))
+                    try unsafe buffer = _allocateBuffer(string, index: index, count: &unusedCount)
                 } catch {
                     throw .conversion(error)
                 }
@@ -152,12 +152,11 @@
             for (index, string) in strings2.enumerated() {
                 let buffer: UnsafeMutablePointer<Path.Char>
                 do throws(Path.String.Conversion.Error) {
-                    try
-                        unsafe (buffer = _allocateBuffer(
-                            string,
-                            index: strings1.count + index,
-                            count: &unusedCount
-                        ))
+                    try unsafe buffer = _allocateBuffer(
+                        string,
+                        index: strings1.count + index,
+                        count: &unusedCount
+                    )
                 } catch {
                     throw .conversion(error)
                 }
@@ -175,12 +174,12 @@
             defer { unsafe pointerArray2.deallocate() }
 
             for i in unsafe (0..<buffers1.count) {
-                unsafe (pointerArray1[i] = UnsafePointer(buffers1[i]))
+                unsafe pointerArray1[i] = UnsafePointer(buffers1[i])
             }
             unsafe pointerArray1[strings1.count] = nil
 
             for i in unsafe (0..<buffers2.count) {
-                unsafe (pointerArray2[i] = UnsafePointer(buffers2[i]))
+                unsafe pointerArray2[i] = UnsafePointer(buffers2[i])
             }
             unsafe pointerArray2[strings2.count] = nil
 
@@ -214,7 +213,7 @@
             for (index, string) in strings1.enumerated() {
                 let buffer: UnsafeMutablePointer<Path.Char>
                 do throws(Path.String.Conversion.Error) {
-                    try unsafe (buffer = _allocateBuffer(string, index: index, count: &unusedCount))
+                    try unsafe buffer = _allocateBuffer(string, index: index, count: &unusedCount)
                 } catch {
                     throw .conversion(error)
                 }
@@ -228,12 +227,11 @@
             for (index, string) in strings2.enumerated() {
                 let buffer: UnsafeMutablePointer<Path.Char>
                 do throws(Path.String.Conversion.Error) {
-                    try
-                        unsafe (buffer = _allocateBuffer(
-                            string,
-                            index: strings1.count + index,
-                            count: &unusedCount
-                        ))
+                    try unsafe buffer = _allocateBuffer(
+                        string,
+                        index: strings1.count + index,
+                        count: &unusedCount
+                    )
                 } catch {
                     throw .conversion(error)
                 }
@@ -251,12 +249,12 @@
             defer { unsafe pointerArray2.deallocate() }
 
             for i in unsafe (0..<buffers1.count) {
-                unsafe (pointerArray1[i] = UnsafePointer(buffers1[i]))
+                unsafe pointerArray1[i] = UnsafePointer(buffers1[i])
             }
             unsafe pointerArray1[strings1.count] = nil
 
             for i in unsafe (0..<buffers2.count) {
-                unsafe (pointerArray2[i] = UnsafePointer(buffers2[i]))
+                unsafe pointerArray2[i] = UnsafePointer(buffers2[i])
             }
             unsafe pointerArray2[strings2.count] = nil
 
@@ -306,12 +304,12 @@
             defer { unsafe pointerArray2.deallocate() }
 
             for i in unsafe (0..<buffers1.count) {
-                unsafe (pointerArray1[i] = UnsafePointer(buffers1[i]))
+                unsafe pointerArray1[i] = UnsafePointer(buffers1[i])
             }
             unsafe pointerArray1[strings1.count] = nil
 
             for i in unsafe (0..<buffers2.count) {
-                unsafe (pointerArray2[i] = UnsafePointer(buffers2[i]))
+                unsafe pointerArray2[i] = UnsafePointer(buffers2[i])
             }
             unsafe pointerArray2[strings2.count] = nil
 

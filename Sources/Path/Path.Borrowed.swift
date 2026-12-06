@@ -22,7 +22,7 @@
                 #if DEBUG
                     unsafe Self.debugValidateTermination(pointer)
                 #endif
-                unsafe (self.pointer = pointer)
+                unsafe self.pointer = pointer
                 self.count = Int(bitPattern: count)
             }
         }
@@ -54,7 +54,7 @@
                     if unsafe current.pointee == 0 {
                         return
                     }
-                    unsafe (current = current.successor())
+                    unsafe current = current.successor()
                     scanned += 1
                 }
                 assertionFailure(

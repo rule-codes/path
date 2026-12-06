@@ -30,7 +30,7 @@
             @inlinable
             @unsafe
             internal init(_base base: UnsafeMutablePointer<Char>, count: Int, capacity: Int) {
-                unsafe (self._base = base)
+                unsafe self._base = base
                 self._count = count
                 self._capacity = capacity
             }
@@ -108,7 +108,7 @@
                 let base = UnsafeMutablePointer<Path.Char>.allocate(capacity: capacity + 1)
                 unsafe base.moveInitialize(from: _base, count: _count)
                 unsafe _base.deallocate()
-                unsafe (_base = base)
+                unsafe _base = base
                 _capacity = capacity
             }
             if let separator {

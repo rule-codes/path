@@ -19,7 +19,7 @@
             var count = 0
             let buffer: UnsafeMutablePointer<Path.Char>
             do throws(Path.String.Conversion.Error) {
-                try unsafe (buffer = _allocateBuffer(string, index: 0, count: &count))
+                try unsafe buffer = _allocateBuffer(string, index: 0, count: &count)
             } catch {
                 throw .conversion(error)
             }
@@ -40,7 +40,7 @@
             var count = 0
             let buffer: UnsafeMutablePointer<Path.Char>
             do throws(Path.String.Conversion.Error) {
-                try unsafe (buffer = _allocateBuffer(string, index: 0, count: &count))
+                try unsafe buffer = _allocateBuffer(string, index: 0, count: &count)
             } catch {
                 throw .conversion(error)
             }
@@ -79,13 +79,13 @@
             let buffer1: UnsafeMutablePointer<Path.Char>
             let buffer2: UnsafeMutablePointer<Path.Char>
             do throws(Path.String.Conversion.Error) {
-                try unsafe (buffer1 = _allocateBuffer(string1, index: 0, count: &count1))
+                try unsafe buffer1 = _allocateBuffer(string1, index: 0, count: &count1)
             } catch {
                 throw .conversion(error)
             }
             let path1 = unsafe Path.Unique(adopting: buffer1, count: Cardinal(UInt(count1)))
             do throws(Path.String.Conversion.Error) {
-                try unsafe (buffer2 = _allocateBuffer(string2, index: 1, count: &count2))
+                try unsafe buffer2 = _allocateBuffer(string2, index: 1, count: &count2)
             } catch {
                 throw .conversion(error)
             }
@@ -139,19 +139,19 @@
             let buffer2: UnsafeMutablePointer<Path.Char>
             let buffer3: UnsafeMutablePointer<Path.Char>
             do throws(Path.String.Conversion.Error) {
-                try unsafe (buffer1 = _allocateBuffer(string1, index: 0, count: &count1))
+                try unsafe buffer1 = _allocateBuffer(string1, index: 0, count: &count1)
             } catch {
                 throw .conversion(error)
             }
             let path1 = unsafe Path.Unique(adopting: buffer1, count: Cardinal(UInt(count1)))
             do throws(Path.String.Conversion.Error) {
-                try unsafe (buffer2 = _allocateBuffer(string2, index: 1, count: &count2))
+                try unsafe buffer2 = _allocateBuffer(string2, index: 1, count: &count2)
             } catch {
                 throw .conversion(error)
             }
             let path2 = unsafe Path.Unique(adopting: buffer2, count: Cardinal(UInt(count2)))
             do throws(Path.String.Conversion.Error) {
-                try unsafe (buffer3 = _allocateBuffer(string3, index: 2, count: &count3))
+                try unsafe buffer3 = _allocateBuffer(string3, index: 2, count: &count3)
             } catch {
                 throw .conversion(error)
             }

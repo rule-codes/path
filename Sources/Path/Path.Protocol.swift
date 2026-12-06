@@ -56,7 +56,7 @@
         @inlinable
         public init(_ span: Swift::Span<Path.Char>) {
             unsafe self.init(count: Cardinal(UInt(span.count))) { base in
-                for index in 0..<span.count {
+                for index in span.indices {
                     unsafe base[index] = span[index]
                 }
             }
