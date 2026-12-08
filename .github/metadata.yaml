@@ -1,8 +1,0 @@
-description: "Lifetime-safe, null-terminated platform-encoded path buffers ready for filesystem syscalls in Swift."
-topics:
-  - molecules
-  - path
-homepage: "https://rule.codes"
-readme:
-  family: E
-class: atom
