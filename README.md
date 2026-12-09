@@ -1,6 +1,6 @@
 # path
 
-Use this package when you need to hold a file-system path as the platform's own code units and pass it to a system call, with no opinion about what the separators mean. Start from `Path` (copyable). Use `Path.Unique` when one owner adopts or hands back a system buffer, or reuses one buffer through a directory walk. Use `Path.Small<capacity>` to keep short paths off the heap. Generic code takes `Path.Protocol`. To turn text into a path through the platform's grammar, use swift-iso-9945 or swift-windows-32. For components, extensions, parents and appending, use swift-paths. Add Path Foundation Integration to convert to and from `Foundation.URL`.
+Use this package when you need to hold a file-system path as the platform's own code units and pass it to a system call, with no opinion about what the separators mean. Start from `Path` (copyable). Use `Path.Unique` when one owner adopts or hands back a system buffer, or reuses one buffer through a directory walk. Use `Path.Small<capacity>` to keep short paths off the heap. Generic code takes `Path.Protocol`. To turn text into a path through the platform's grammar, use iso-9945 or windows. For components, extensions, parents and appending, use path. Add Path Foundation Integration to convert to and from `Foundation.URL`.
 
 ## Laws
 
