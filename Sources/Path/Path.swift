@@ -102,11 +102,7 @@
                 preconditionFailure("Invalid path literal: \(value) (\(error))")
             }
             #if os(Windows)
-                let content = self.content
-                let verbatim =
-                    content.count >= 4
-                    && content[0] == 0x5C && content[1] == 0x5C && content[2] == 0x3F && content[3] == 0x5C
-                if !verbatim {
+                if !Self.verbatim(self) {
                     let source = self
                     self = unsafe Path(count: Cardinal(UInt(source.count))) { base in
                         let units = source.content
@@ -117,6 +113,16 @@
                 }
             #endif
         }
+
+        #if os(Windows)
+            /// Whether `path` begins `\\?\`, which Win32 passes to the file system without parsing.
+            @usableFromInline
+            static func verbatim(_ path: Path) -> Bool {
+                let content = path.content
+                return content.count >= 4
+                    && content[0] == 0x5C && content[1] == 0x5C && content[2] == 0x3F && content[3] == 0x5C
+            }
+        #endif
     }
 
     /// Interpolated text is a path by the same rule as a plain literal.
