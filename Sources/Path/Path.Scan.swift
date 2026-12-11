@@ -4,7 +4,7 @@
 
     extension Path {
 
-        @frozen public enum Scan {}
+        public enum Scan {}
     }
 
     extension Path.Scan {

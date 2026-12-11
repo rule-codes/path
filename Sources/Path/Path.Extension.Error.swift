@@ -2,7 +2,8 @@
 
     extension Path.Extension {
 
-        @frozen public enum Error: Swift::Error, Sendable, Equatable {
+        // UNFROZEN: a list of validation failures that grows as validation does.
+        public enum Error: Swift::Error, Sendable, Equatable {
 
             case empty
 

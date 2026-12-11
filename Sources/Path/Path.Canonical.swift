@@ -2,7 +2,7 @@
 
     extension Path {
 
-        @frozen public enum Canonical {}
+        public enum Canonical {}
     }
 
 #endif

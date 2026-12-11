@@ -2,7 +2,7 @@
 
     extension Path {
 
-        @frozen public enum String {}
+        public enum String {}
     }
 
     extension Path {

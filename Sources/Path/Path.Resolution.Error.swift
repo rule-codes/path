@@ -2,7 +2,8 @@
 
     extension Path.Resolution {
 
-        @frozen public enum Error: Swift::Error, Sendable, Equatable, Hashable {
+        // UNFROZEN: a list of platform failure kinds that grows as more are told apart.
+        public enum Error: Swift::Error, Sendable, Equatable, Hashable {
 
             case notFound
 
