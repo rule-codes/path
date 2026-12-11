@@ -2,7 +2,7 @@
 
     extension Path {
 
-        public struct Stem: Copyable, Sendable, Hashable {
+        @frozen public struct Stem: Copyable, Sendable, Hashable {
 
             @usableFromInline
             internal let _value: Swift::String

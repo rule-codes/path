@@ -2,10 +2,7 @@
 
     extension Path {
 
-        /// A path's components, in order, without separators.
-        ///
-        /// A separator is `/`, and on Windows also `\`. A drive (`C:`) is a component like any other.
-        public struct Components: Sendable {
+        @frozen public struct Components: Sendable {
 
             public let path: Path
 
@@ -87,7 +84,6 @@
             return nil
         }
 
-        /// The end of the last component that ends at or before `end`: the index after its last unit.
         @inlinable
         internal func _lastNonSeparator(before end: Int) -> Int {
             let content = path.content

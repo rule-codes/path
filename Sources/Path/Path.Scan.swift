@@ -4,13 +4,11 @@
 
     extension Path {
 
-        public enum Scan {}
+        @frozen public enum Scan {}
     }
 
     extension Path.Scan {
 
-        /// The position of the last separator in `bytes`: the last code unit that is `primary`, or `alt`
-        /// when one is given. `nil` when `bytes` holds neither.
         @inlinable
         public static func last(
             in bytes: Swift::Span<Path.Char>,

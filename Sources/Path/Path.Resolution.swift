@@ -2,7 +2,7 @@
 
     extension Path {
 
-        public enum Resolution: Sendable {
+        @frozen public enum Resolution: Sendable {
 
         }
     }

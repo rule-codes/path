@@ -4,10 +4,6 @@
 
     extension Path: Binary.Serializable {
 
-        /// The path's code units, without the NUL, each little-endian.
-        ///
-        /// The code units are written as stored, so a path that is not valid in the
-        /// platform's encoding round-trips unchanged: bytes on POSIX, UTF-16LE on Windows.
         @inlinable
         public static func serialize<Buffer: RangeReplaceableCollection>(
             _ path: borrowing Self,

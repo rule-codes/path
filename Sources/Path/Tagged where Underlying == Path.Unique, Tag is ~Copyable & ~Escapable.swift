@@ -7,6 +7,8 @@
     extension Tagged where Underlying == Path.Unique, Tag: ~Copyable & ~Escapable {
 
         @inlinable
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: a C call takes the terminated buffer this writes, or hands back the one it allocated; the pointer is the point, and span gives the safe form.
         public init(adopting pointer: UnsafeMutablePointer<Path.Char>, count: Cardinal) {
             unsafe self.init(_unchecked: Path.Unique(adopting: pointer, count: count))
         }
@@ -28,6 +30,8 @@
 
         @unsafe
         @inlinable
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: a C call takes the terminated buffer this writes, or hands back the one it allocated; the pointer is the point, and span gives the safe form.
         public consuming func take() -> (pointer: UnsafeMutablePointer<Path.Char>, count: Int) {
             unsafe self.map { (path: consuming Path.Unique) in unsafe path.take() }.underlying
         }

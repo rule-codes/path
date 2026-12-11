@@ -5,8 +5,6 @@
 
     extension Path {
 
-        /// A path stored inline: up to `capacity − 1` code units and the NUL, with no allocation.
-        /// A longer path spills to one ``Path`` block.
         @frozen
         @safe
         public struct Small<let capacity: Int>: Sendable {
@@ -25,6 +23,8 @@
     extension Path.Small: _PathProtocol {
 
         @inlinable
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: a C call takes the terminated buffer this writes, or hands back the one it allocated; the pointer is the point, and span gives the safe form.
         public init(count: Cardinal, initializingWith body: (UnsafeMutablePointer<Path.Char>) -> Void) {
             let units = count
             let count = Int(bitPattern: count)

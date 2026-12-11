@@ -5,11 +5,6 @@
 
     extension Path {
 
-        /// A path with a single owner: `~Copyable`, on one heap buffer it frees when it ends.
-        ///
-        /// It adopts a buffer a system call allocated, hands its buffer back with ``take()``, and
-        /// grows in place with ``push(_:separator:)`` and ``truncate(to:)``, so a walk can reuse one
-        /// buffer for every entry.
         @frozen
         @safe
         // swift-linter:disable:next unchecked sendable without reason
@@ -23,7 +18,6 @@
             @usableFromInline
             internal var _count: Int
 
-            /// Code units the buffer holds, without the NUL's slot.
             @usableFromInline
             internal var _capacity: Int
 
@@ -44,6 +38,8 @@
     extension Path.Unique: _PathProtocol {
 
         @inlinable
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: a C call takes the terminated buffer this writes, or hands back the one it allocated; the pointer is the point, and span gives the safe form.
         public init(count: Cardinal, initializingWith body: (UnsafeMutablePointer<Path.Char>) -> Void) {
             let count = Int(bitPattern: count)
             let base = UnsafeMutablePointer<Path.Char>.allocate(capacity: count + 1)
@@ -66,9 +62,9 @@
 
     extension Path.Unique {
 
-        /// Takes ownership of a NUL-terminated buffer of `count` code units, allocated with
-        /// `UnsafeMutablePointer.allocate`.
         @inlinable
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: a C call takes the terminated buffer this writes, or hands back the one it allocated; the pointer is the point, and span gives the safe form.
         public init(adopting pointer: UnsafeMutablePointer<Path.Char>, count: Cardinal) {
             let count = Int(bitPattern: count)
             #if DEBUG
@@ -80,16 +76,16 @@
             unsafe self.init(_base: pointer, count: count, capacity: count)
         }
 
-        /// Hands the buffer to the caller, who deallocates it.
         @unsafe
         @inlinable
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: a C call takes the terminated buffer this writes, or hands back the one it allocated; the pointer is the point, and span gives the safe form.
         public consuming func take() -> (pointer: UnsafeMutablePointer<Path.Char>, count: Int) {
             let result = unsafe (_base, _count)
             discard self
             return unsafe result
         }
 
-        /// A copyable copy of this path.
         @inlinable
         public borrowing func shared() -> Path {
             Path(copying: view)
@@ -98,7 +94,6 @@
 
     extension Path.Unique {
 
-        /// Appends `separator`, when one is given, then `suffix`, growing the buffer when needed.
         @inlinable
         public mutating func push(_ suffix: borrowing Path.Borrowed, separator: Path.Char?) {
             let gap = separator == nil ? 0 : 1
@@ -119,7 +114,6 @@
             unsafe _base[_count] = String::String.terminator
         }
 
-        /// Shortens the path to its first `count` code units, keeping the buffer.
         @inlinable
         public mutating func truncate(to count: Cardinal) {
             let count = Int(bitPattern: count)

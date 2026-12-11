@@ -11,11 +11,9 @@ import Testing
         @Test
         func `serialization writes the stored code units, little-endian, without the NUL`() throws {
             #if os(Windows)
-                // A lone high surrogate: not valid UTF-16, so `string` would hold U+FFFD.
                 let units: [Path.Char] = [0x0061, 0xD800, 0x0062]
                 let expected: [UInt8] = [0x61, 0x00, 0x00, 0xD8, 0x62, 0x00]
             #else
-                // 0xFF is never valid UTF-8, so `string` would hold U+FFFD.
                 let units: [Path.Char] = [0x61, 0xFF, 0x62]
                 let expected: [UInt8] = [0x61, 0xFF, 0x62]
             #endif

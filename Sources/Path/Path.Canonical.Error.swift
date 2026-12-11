@@ -7,7 +7,7 @@
 
     extension Path.Canonical {
 
-        public enum Error: Swift::Error, Sendable {
+        @frozen public enum Error: Swift::Error, Sendable {
 
             case path(Path.Resolution.Error)
 

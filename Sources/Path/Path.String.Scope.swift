@@ -1,7 +1,7 @@
 #if PATH_AVAILABLE && (os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS) || os(Linux) || os(Android) || os(OpenBSD) || os(Windows))
     extension Path.String {
 
-        public struct Scope {
+        @frozen public struct Scope {
 
             @inlinable
             public init() {}

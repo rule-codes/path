@@ -3,12 +3,6 @@
     public import Cardinal
     public import String
 
-    /// A path: platform code units, NUL-terminated, with no interior NUL.
-    ///
-    /// `Path` is the default conformer of ``Path/Protocol``: copyable, hashable and sendable, on one
-    /// tail-allocated block, so a copy is a retain. ``Path/Unique`` is the single-owner store and
-    /// ``Path/Small`` the inline one. What the separators mean is the platform's grammar, which
-    /// swift-iso-9945 and swift-windows-32 add.
     @frozen
     @safe
     // swift-linter:disable:next unchecked sendable without reason
@@ -30,6 +24,8 @@
     extension Path: _PathProtocol {
 
         @inlinable
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: a C call takes the terminated buffer this writes, or hands back the one it allocated; the pointer is the point, and span gives the safe form.
         public init(count: Cardinal, initializingWith body: (UnsafeMutablePointer<Char>) -> Void) {
             let count = Int(bitPattern: count)
             let storage = ManagedBuffer<Int, Char>.create(minimumCapacity: count + 1) { _ in count }
@@ -70,8 +66,6 @@
 
 #if !hasFeature(Embedded) && PATH_AVAILABLE && (os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS) || os(Linux) || os(Android) || os(OpenBSD) || os(Windows))
 
-    /// A path in a persisted format is its text, held to ``Path/Protocol/init(validating:)``. A path the system hands
-    /// back may not survive this, since it may hold code units that aren't text: that stays a matter of its code units.
     extension Path: Swift::Codable {
 
         public init(from decoder: any Swift::Decoder) throws {
@@ -90,10 +84,6 @@
 
     extension Path: ExpressibleByStringLiteral {
 
-        /// The path a literal spells, held to ``Path/Protocol/init(validating:)``.
-        ///
-        /// On Windows each `/` becomes `\`, except in a path that begins `\\?\`, which Win32 passes
-        /// to the file system without parsing.
         @inlinable
         public init(stringLiteral value: Swift::String) {
             do throws(Path.Error) {
@@ -115,7 +105,6 @@
         }
 
         #if os(Windows)
-            /// Whether `path` begins `\\?\`, which Win32 passes to the file system without parsing.
             @usableFromInline
             static func verbatim(_ path: Path) -> Bool {
                 let content = path.content
@@ -125,7 +114,6 @@
         #endif
     }
 
-    /// Interpolated text is a path by the same rule as a plain literal.
     extension Path: ExpressibleByStringInterpolation {}
 
 #endif

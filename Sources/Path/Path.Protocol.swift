@@ -1,23 +1,13 @@
 #if PATH_AVAILABLE && (os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS) || os(Linux) || os(Android) || os(OpenBSD) || os(Windows))
 
-    /// What every path offers, whatever owns its memory.
-    ///
-    /// A conformer stores `count` code units followed by a NUL, and lends them as a
-    /// ``Path/Borrowed``. Everything else, written once in extensions, reaches ``Path``,
-    /// ``Path/Unique`` and ``Path/Small`` alike, as does the platform grammar at L3.
-    ///
-    /// Inside an extension, use `view` inline (`view.pointer`, `view.count`, or as an argument):
-    /// a `~Copyable` requirement read through a protocol is a borrow and cannot be bound with `let`
-    /// (rule-codes/toolchain-issues#28).
     public protocol _PathProtocol: ~Copyable {
 
-        /// Creates a path of `count` code units, which `body` initialises; the conformer writes the NUL.
+        // swift-linter:disable:next unsafe pointer in public signature
+        // REASON: a C call takes the terminated buffer this writes, or hands back the one it allocated; the pointer is the point, and span gives the safe form.
         init(count: Cardinal, initializingWith body: (UnsafeMutablePointer<Path.Char>) -> Void)
 
-        /// The number of code units, without the NUL.
         var count: Int { get }
 
-        /// The code units and their NUL, lent to a system call.
         var view: Path.Borrowed { @_lifetime(borrow self) borrowing get }
     }
 
@@ -36,7 +26,6 @@
 
     extension _PathProtocol where Self: ~Copyable {
 
-        /// A copy of `view`'s code units.
         @inlinable
         public init(copying view: borrowing Path.Borrowed) {
             let pointer = unsafe view.pointer
@@ -44,15 +33,6 @@
             unsafe self.init(count: Cardinal(UInt(count))) { unsafe $0.initialize(from: pointer, count: count) }
         }
 
-        /// A copy of a string's code units.
-        @inlinable
-        public init(copying view: borrowing String::String.Borrowed) {
-            let pointer = unsafe view.pointer
-            let count = view.length
-            unsafe self.init(count: Cardinal(UInt(count))) { unsafe $0.initialize(from: pointer, count: count) }
-        }
-
-        /// A copy of `span`'s code units.
         @inlinable
         public init(_ span: Swift::Span<Path.Char>) {
             unsafe self.init(count: Cardinal(UInt(span.count))) { base in
@@ -62,9 +42,6 @@
             }
         }
 
-        /// `prefix`, then `separator` when one is given, then `suffix`.
-        ///
-        /// The separator is the caller's choice: which one, and whether one is needed, is grammar.
         @inlinable
         public static func joining(
             _ prefix: borrowing Path.Borrowed,
@@ -85,7 +62,6 @@
             }
         }
 
-        /// The first `count` code units of this path.
         @inlinable
         public borrowing func prefix(_ count: Cardinal) -> Self {
             let units = count
@@ -95,7 +71,6 @@
             return unsafe Self(count: units) { unsafe $0.initialize(from: pointer, count: count) }
         }
 
-        /// The code units from `start` to the end of this path.
         @inlinable
         public borrowing func suffix(from start: Ordinal) -> Self {
             let start = Int(bitPattern: start)
@@ -108,7 +83,6 @@
 
     extension _PathProtocol where Self: ~Copyable {
 
-        /// The code units, without the NUL.
         @inlinable
         public var content: Swift::Span<Path.Char> {
             @_lifetime(borrow self) borrowing get {
@@ -117,7 +91,6 @@
             }
         }
 
-        /// The code unit at `index`.
         @inlinable
         public borrowing func unit(at index: Ordinal) -> Path.Char {
             let index = Int(bitPattern: index)
@@ -125,7 +98,6 @@
             return unsafe view.pointer[index]
         }
 
-        /// Whether both paths hold the same code units.
         @inlinable
         public borrowing func isEqual<Other: _PathProtocol & ~Copyable>(to other: borrowing Other) -> Bool {
             let count = view.count
@@ -135,7 +107,6 @@
             return !(0..<count).contains { unsafe lhs[$0] != rhs[$0] }
         }
 
-        /// Feeds the code units to `hasher`.
         @inlinable
         public borrowing func combine(into hasher: inout Hasher) {
             let count = view.count

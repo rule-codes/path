@@ -1,11 +1,11 @@
 #if PATH_AVAILABLE && (os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS) || os(Linux) || os(Android) || os(OpenBSD) || os(Windows))
 
     public import Cardinal
+    public import String
 
     extension Path {
 
-        /// Why text is not a path.
-        public enum Error: Swift::Error, Sendable, Equatable, Hashable {
+        @frozen public enum Error: Swift::Error, Sendable, Equatable, Hashable {
 
             case empty
 
@@ -28,14 +28,6 @@
 
     extension _PathProtocol where Self: ~Copyable {
 
-        /// The code units that `string` encodes, unchanged.
-        ///
-        /// Text is held to more than the type's invariant: besides being non-empty and free of NUL,
-        /// it may not contain control characters (U+0000–U+001F and U+007F). A path the system hands
-        /// back, from `readdir` or `readlink`, may; build those from their code units instead.
-        ///
-        /// Separators are not interpreted: that is the platform grammar's work. Its `init(_:)`,
-        /// in swift-iso-9945 or swift-windows-32, is the entry point for text.
         @inlinable
         public init(validating string: Swift::String) throws(Path.Error) {
             guard !string.isEmpty else { throw .empty }
@@ -57,7 +49,6 @@
             }
         }
 
-        /// The path as text. Code units that are not valid in the platform's encoding become U+FFFD.
         @inlinable
         public var string: Swift::String {
             let buffer = unsafe UnsafeBufferPointer(start: view.pointer, count: view.count)
@@ -67,7 +58,6 @@
 
     extension Swift::String {
 
-        /// The text of `path`.
         @inlinable
         public init<P: _PathProtocol & ~Copyable>(_ path: borrowing P) {
             self = path.string
