@@ -1,0 +1,80 @@
+#if (os(macOS) || os(Linux)) && !DEBUG
+    import Benchmark
+    import Path
+    import Testing
+
+    extension Allocations {
+
+        // CEILING: A path owns its units: making one is one allocation.
+        @Test
+        func `Path.init(stringLiteral:) owns its units`() {
+            Self.record("Path.init(stringLiteral:)", expected: 1) {
+                Benchmark.consume(Path(stringLiteral: "/usr/local/bin"))
+            }
+        }
+
+        // CEILING: Validating a string makes the path that owns its units: one allocation.
+        @Test
+        func `_PathProtocol.init(validating:) owns its units`() {
+            Self.record("_PathProtocol.init(validating:)", expected: 1) {
+                Benchmark.consume(try? Path(validating: "/usr/local/bin"))
+            }
+        }
+
+        // CEILING: A component is a path of its own: one allocation.
+        @Test
+        func `Path.Components.subscript(_:) makes a path`() {
+            let components = Path.Components("/usr/local/bin")
+            let index = components.startIndex
+            Self.record("Path.Components.subscript(_:)", expected: 1) {
+                Benchmark.consume(components[index])
+            }
+        }
+
+        // CEILING: A scope copies each string into a terminated path: one allocation per string.
+        @Test
+        func `Path.String.Scope.callAsFunction(_:_:) copies its string`() {
+            Self.record("Path.String.Scope.callAsFunction(_:_:)", expected: 1) {
+                Benchmark.consume(try? Path.scope("/usr/local/bin") { path in path.count })
+            }
+        }
+
+        @Test
+        func `Path.String.Scope.callAsFunction(_:_:_:) copies its two strings`() {
+            Self.record("Path.String.Scope.callAsFunction(_:_:_:)", expected: 2) {
+                Benchmark.consume(try? Path.scope("/usr/local/bin", "/tmp") { a, b in a.count + b.count })
+            }
+        }
+
+        @Test
+        func `Path.String.Scope.callAsFunction(_:_:_:_:) copies its three strings`() {
+            Self.record("Path.String.Scope.callAsFunction(_:_:_:_:)", expected: 3) {
+                Benchmark.consume(
+                    try? Path.scope("/usr/local/bin", "/tmp", "/var") { a, b, c in a.count + b.count + c.count }
+                )
+            }
+        }
+
+        // CEILING: An array scope copies its strings and their terminated pointer array into one allocation.
+        @Test
+        func `Path.String.Scope.Array.callAsFunction(_:_:) makes one block`() {
+            let strings = ["/bin/sh", "-c", "true"]
+            Self.record("Path.String.Scope.Array.callAsFunction(_:_:)", expected: 1) {
+                Benchmark.consume(try? unsafe Path.scope.array(strings) { pointers in unsafe pointers[0] != nil })
+            }
+        }
+
+        @Test
+        func `Path.String.Scope.Array.callAsFunction(_:_:_:) makes one block per array`() {
+            let arguments = ["/bin/sh", "-c", "true"]
+            let environment = ["PATH=/usr/bin"]
+            Self.record("Path.String.Scope.Array.callAsFunction(_:_:_:)", expected: 2) {
+                Benchmark.consume(
+                    try? unsafe Path.scope.array(arguments, environment) { a, b in
+                        unsafe a[0] != nil && b[0] != nil
+                    }
+                )
+            }
+        }
+    }
+#endif

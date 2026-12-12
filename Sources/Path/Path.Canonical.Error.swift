@@ -29,10 +29,13 @@
     extension Path.Canonical.Error: CustomStringConvertible {
 
         public var description: Swift::String {
+            var result = "path canonicalization: "
+            result.reserveCapacity(64)
             switch self {
-            case .path(let e): return "path canonicalization: \(e)"
-            case .platform(let e): return "path canonicalization: \(e)"
+            case .path(let e): result += e.description
+            case .platform(let e): result += e.description
             }
+            return result
         }
     }
 

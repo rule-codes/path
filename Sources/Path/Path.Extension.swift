@@ -67,7 +67,12 @@
 
     extension Path.Extension: CustomDebugStringConvertible {
         public var debugDescription: Swift::String {
-            "Path.Extension(\"\(string)\")"
+            let string = self.string
+            var result = "Path.Extension(\""
+            result.reserveCapacity(18 + string.utf8.count)
+            result += string
+            result += "\")"
+            return result
         }
     }
 
