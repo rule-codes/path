@@ -1,4 +1,8 @@
 #if PATH_AVAILABLE && (os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS) || os(Linux) || os(Android) || os(OpenBSD) || os(Windows))
+
+    public import Cardinal
+    public import String
+
     extension Path.String {
 
         @frozen public struct Scope {
@@ -23,8 +27,8 @@
             } catch {
                 throw .conversion(error)
             }
-            let path = unsafe Path.Unique(adopting: buffer, count: Cardinal(UInt(count)))
-            let view = path.view
+            defer { unsafe buffer.deallocate() }
+            let view = unsafe Path.Borrowed(UnsafePointer(buffer), count: Cardinal(UInt(count)))
             do throws(E) {
                 return try body(view)
             } catch {
@@ -44,8 +48,9 @@
             } catch {
                 throw .conversion(error)
             }
-            let path = unsafe Path.Unique(adopting: buffer, count: Cardinal(UInt(count)))
-            return try body(path.view)
+            defer { unsafe buffer.deallocate() }
+            let view = unsafe Path.Borrowed(UnsafePointer(buffer), count: Cardinal(UInt(count)))
+            return try body(view)
         }
 
         @inlinable
@@ -55,8 +60,9 @@
         ) throws(Path.String.Conversion.Error) -> R {
             var count = 0
             let buffer = try unsafe _allocateBuffer(string, index: 0, count: &count)
-            let path = unsafe Path.Unique(adopting: buffer, count: Cardinal(UInt(count)))
-            return body(path.view)
+            defer { unsafe buffer.deallocate() }
+            let view = unsafe Path.Borrowed(UnsafePointer(buffer), count: Cardinal(UInt(count)))
+            return body(view)
         }
     }
 
@@ -83,15 +89,15 @@
             } catch {
                 throw .conversion(error)
             }
-            let path1 = unsafe Path.Unique(adopting: buffer1, count: Cardinal(UInt(count1)))
+            defer { unsafe buffer1.deallocate() }
+            let view1 = unsafe Path.Borrowed(UnsafePointer(buffer1), count: Cardinal(UInt(count1)))
             do throws(Path.String.Conversion.Error) {
                 try unsafe buffer2 = _allocateBuffer(string2, index: 1, count: &count2)
             } catch {
                 throw .conversion(error)
             }
-            let path2 = unsafe Path.Unique(adopting: buffer2, count: Cardinal(UInt(count2)))
-            let view1 = path1.view
-            let view2 = path2.view
+            defer { unsafe buffer2.deallocate() }
+            let view2 = unsafe Path.Borrowed(UnsafePointer(buffer2), count: Cardinal(UInt(count2)))
             do throws(E) {
                 return try body(view1, view2)
             } catch {
@@ -108,10 +114,12 @@
             var count1 = 0
             var count2 = 0
             let buffer1 = try unsafe _allocateBuffer(string1, index: 0, count: &count1)
-            let path1 = unsafe Path.Unique(adopting: buffer1, count: Cardinal(UInt(count1)))
+            defer { unsafe buffer1.deallocate() }
+            let view1 = unsafe Path.Borrowed(UnsafePointer(buffer1), count: Cardinal(UInt(count1)))
             let buffer2 = try unsafe _allocateBuffer(string2, index: 1, count: &count2)
-            let path2 = unsafe Path.Unique(adopting: buffer2, count: Cardinal(UInt(count2)))
-            return body(path1.view, path2.view)
+            defer { unsafe buffer2.deallocate() }
+            let view2 = unsafe Path.Borrowed(UnsafePointer(buffer2), count: Cardinal(UInt(count2)))
+            return body(view1, view2)
         }
     }
 
@@ -143,22 +151,22 @@
             } catch {
                 throw .conversion(error)
             }
-            let path1 = unsafe Path.Unique(adopting: buffer1, count: Cardinal(UInt(count1)))
+            defer { unsafe buffer1.deallocate() }
+            let view1 = unsafe Path.Borrowed(UnsafePointer(buffer1), count: Cardinal(UInt(count1)))
             do throws(Path.String.Conversion.Error) {
                 try unsafe buffer2 = _allocateBuffer(string2, index: 1, count: &count2)
             } catch {
                 throw .conversion(error)
             }
-            let path2 = unsafe Path.Unique(adopting: buffer2, count: Cardinal(UInt(count2)))
+            defer { unsafe buffer2.deallocate() }
+            let view2 = unsafe Path.Borrowed(UnsafePointer(buffer2), count: Cardinal(UInt(count2)))
             do throws(Path.String.Conversion.Error) {
                 try unsafe buffer3 = _allocateBuffer(string3, index: 2, count: &count3)
             } catch {
                 throw .conversion(error)
             }
-            let path3 = unsafe Path.Unique(adopting: buffer3, count: Cardinal(UInt(count3)))
-            let view1 = path1.view
-            let view2 = path2.view
-            let view3 = path3.view
+            defer { unsafe buffer3.deallocate() }
+            let view3 = unsafe Path.Borrowed(UnsafePointer(buffer3), count: Cardinal(UInt(count3)))
             do throws(E) {
                 return try body(view1, view2, view3)
             } catch {
@@ -182,12 +190,15 @@
             var count2 = 0
             var count3 = 0
             let buffer1 = try unsafe _allocateBuffer(string1, index: 0, count: &count1)
-            let path1 = unsafe Path.Unique(adopting: buffer1, count: Cardinal(UInt(count1)))
+            defer { unsafe buffer1.deallocate() }
+            let view1 = unsafe Path.Borrowed(UnsafePointer(buffer1), count: Cardinal(UInt(count1)))
             let buffer2 = try unsafe _allocateBuffer(string2, index: 1, count: &count2)
-            let path2 = unsafe Path.Unique(adopting: buffer2, count: Cardinal(UInt(count2)))
+            defer { unsafe buffer2.deallocate() }
+            let view2 = unsafe Path.Borrowed(UnsafePointer(buffer2), count: Cardinal(UInt(count2)))
             let buffer3 = try unsafe _allocateBuffer(string3, index: 2, count: &count3)
-            let path3 = unsafe Path.Unique(adopting: buffer3, count: Cardinal(UInt(count3)))
-            return body(path1.view, path2.view, path3.view)
+            defer { unsafe buffer3.deallocate() }
+            let view3 = unsafe Path.Borrowed(UnsafePointer(buffer3), count: Cardinal(UInt(count3)))
+            return body(view1, view2, view3)
         }
     }
 
