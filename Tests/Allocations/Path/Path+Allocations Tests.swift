@@ -1,5 +1,7 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
+    import Cardinal
+    import Ordinal
     import Path
     import Testing
 
@@ -74,6 +76,40 @@
                         unsafe a[0] != nil && b[0] != nil
                     }
                 )
+            }
+        }
+
+        // CEILING: A prefix, a suffix and a unique path each own their units: one allocation.
+        @Test
+        func `_PathProtocol.prefix(_:) makes a path`() {
+            let path: Path = "/usr/local/bin"
+            Self.record("_PathProtocol.prefix(_:)", expected: 1) {
+                Benchmark.consume(path.prefix(4 as Cardinal))
+            }
+        }
+
+        @Test
+        func `_PathProtocol.suffix(from:) makes a path`() {
+            let path: Path = "/usr/local/bin"
+            Self.record("_PathProtocol.suffix(from:)", expected: 1) {
+                Benchmark.consume(path.suffix(from: 5 as Ordinal))
+            }
+        }
+
+        @Test
+        func `Path.Unique.init(count:initializingWith:) owns its units`() {
+            Self.record("Path.Unique.init(count:initializingWith:)", expected: 1) {
+                Benchmark.consume(Path.Unique(count: 4) { _ in })
+            }
+        }
+
+        nonisolated(unsafe) static let uniquePath = Path.Unique(count: 4) { _ in }
+
+        // CEILING: Sharing a unique path copies its units into a path: one allocation.
+        @Test
+        func `Path.Unique.shared() makes a path`() {
+            Self.record("Path.Unique.shared()", expected: 1) {
+                Benchmark.consume(Self.uniquePath.shared())
             }
         }
     }

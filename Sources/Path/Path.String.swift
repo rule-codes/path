@@ -11,18 +11,17 @@
         public static var scope: String.Scope { String.Scope() }
     }
 
-    @usableFromInline
+    @inlinable
     @unsafe
     internal func _allocateBuffer<S: StringProtocol>(
         _ string: S,
         index: Int,
         count: inout Int
     ) throws(Path.String.Conversion.Error) -> UnsafeMutablePointer<Path.Char> {
-        let s = Swift::String(string)
         #if os(Windows)
-            let units = s.utf16
+            let units = string.utf16
         #else
-            let units = s.utf8
+            let units = string.utf8
         #endif
 
         var measured = 0
@@ -45,7 +44,7 @@
         return unsafe buffer
     }
 
-    @usableFromInline
+    @inlinable
     @unsafe
     internal func _allocateTerminatedArray<S: StringProtocol>(
         _ strings: [S],
@@ -89,7 +88,7 @@
         return unsafe pointers
     }
 
-    @usableFromInline
+    @inlinable
     @unsafe
     internal func _deallocateTerminatedArray(_ pointers: UnsafeMutablePointer<UnsafePointer<Path.Char>?>) {
         unsafe UnsafeMutableRawPointer(pointers).deallocate()
