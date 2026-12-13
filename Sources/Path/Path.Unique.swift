@@ -123,21 +123,4 @@
         }
     }
 
-    extension Path.Unique {
-
-        @_disfavoredOverload
-        @available(*, deprecated, message: "rewrite: Unique.init(adopting: $0, count: Cardinal(UInt($1)))")
-        @inlinable
-        public init<Count: BinaryInteger>(adopting pointer: UnsafeMutablePointer<Path.Char>, count: Count) {
-            unsafe self.init(adopting: pointer, count: Cardinal(UInt(count)))
-        }
-
-        @_disfavoredOverload
-        @available(*, deprecated, message: "rewrite: truncate(to: Cardinal(UInt($0)))")
-        @inlinable
-        public mutating func truncate<Count: BinaryInteger>(to count: Count) {
-            truncate(to: Cardinal(UInt(count)))
-        }
-    }
-
 #endif

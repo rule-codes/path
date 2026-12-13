@@ -36,13 +36,5 @@
             case .body(let e): return .body(transform(e))
             }
         }
-
-        @available(*, deprecated, renamed: "map(body:)")
-        @inlinable
-        public func mapBody<NewBody: Swift::Error>(
-            _ transform: (Body) -> NewBody
-        ) -> Path.String.Error<NewBody> {
-            map(body: transform)
-        }
     }
 #endif

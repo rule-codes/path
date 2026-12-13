@@ -19,7 +19,9 @@
         @Test
         func `_PathProtocol.init(validating:) owns its units`() {
             Self.record("_PathProtocol.init(validating:)", expected: 1) {
-                Benchmark.consume(try? Path(validating: "/usr/local/bin"))
+                do throws(Path.Error) {
+                    Benchmark.consume(try Path(validating: "/usr/local/bin"))
+                } catch {}
             }
         }
 
@@ -37,23 +39,29 @@
         @Test
         func `Path.String.Scope.callAsFunction(_:_:) copies its string`() {
             Self.record("Path.String.Scope.callAsFunction(_:_:)", expected: 1) {
-                Benchmark.consume(try? Path.scope("/usr/local/bin") { path in path.count })
+                do {
+                    Benchmark.consume(try Path.scope("/usr/local/bin") { path in path.count })
+                } catch {}
             }
         }
 
         @Test
         func `Path.String.Scope.callAsFunction(_:_:_:) copies its two strings`() {
             Self.record("Path.String.Scope.callAsFunction(_:_:_:)", expected: 2) {
-                Benchmark.consume(try? Path.scope("/usr/local/bin", "/tmp") { a, b in a.count + b.count })
+                do {
+                    Benchmark.consume(try Path.scope("/usr/local/bin", "/tmp") { a, b in a.count + b.count })
+                } catch {}
             }
         }
 
         @Test
         func `Path.String.Scope.callAsFunction(_:_:_:_:) copies its three strings`() {
             Self.record("Path.String.Scope.callAsFunction(_:_:_:_:)", expected: 3) {
-                Benchmark.consume(
-                    try? Path.scope("/usr/local/bin", "/tmp", "/var") { a, b, c in a.count + b.count + c.count }
-                )
+                do {
+                    Benchmark.consume(
+                        try Path.scope("/usr/local/bin", "/tmp", "/var") { a, b, c in a.count + b.count + c.count }
+                    )
+                } catch {}
             }
         }
 
@@ -62,7 +70,9 @@
         func `Path.String.Scope.Array.callAsFunction(_:_:) makes one block`() {
             let strings = ["/bin/sh", "-c", "true"]
             Self.record("Path.String.Scope.Array.callAsFunction(_:_:)", expected: 1) {
-                Benchmark.consume(try? unsafe Path.scope.array(strings) { pointers in unsafe pointers[0] != nil })
+                do {
+                    Benchmark.consume(try unsafe Path.scope.array(strings) { pointers in unsafe pointers[0] != nil })
+                } catch {}
             }
         }
 
@@ -71,11 +81,13 @@
             let arguments = ["/bin/sh", "-c", "true"]
             let environment = ["PATH=/usr/bin"]
             Self.record("Path.String.Scope.Array.callAsFunction(_:_:_:)", expected: 2) {
-                Benchmark.consume(
-                    try? unsafe Path.scope.array(arguments, environment) { a, b in
-                        unsafe a[0] != nil && b[0] != nil
-                    }
-                )
+                do {
+                    Benchmark.consume(
+                        try unsafe Path.scope.array(arguments, environment) { a, b in
+                            unsafe a[0] != nil && b[0] != nil
+                        }
+                    )
+                } catch {}
             }
         }
 
@@ -103,6 +115,7 @@
             }
         }
 
+        // SAFETY: made once and only read after: no test mutates it, so no access races.
         nonisolated(unsafe) static let uniquePath = Path.Unique(count: 4) { _ in }
 
         // CEILING: Sharing a unique path copies its units into a path: one allocation.

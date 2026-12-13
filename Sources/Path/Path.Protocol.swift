@@ -120,44 +120,4 @@
         }
     }
 
-    extension _PathProtocol where Self: ~Copyable {
-
-        @_disfavoredOverload
-        @available(*, deprecated, message: "rewrite: Self.init(count: Cardinal(UInt($0)), initializingWith: $1)")
-        @inlinable
-        public init<Count: BinaryInteger>(
-            count: Count,
-            initializingWith body: (UnsafeMutablePointer<Path.Char>) -> Void
-        ) {
-            unsafe self.init(count: Cardinal(UInt(count)), initializingWith: body)
-        }
-
-        @_disfavoredOverload
-        @available(*, deprecated, message: "rewrite: prefix(Cardinal(UInt($0)))")
-        @inlinable
-        public borrowing func prefix<Count: BinaryInteger>(_ count: Count) -> Self {
-            prefix(Cardinal(UInt(count)))
-        }
-
-        @_disfavoredOverload
-        @available(*, deprecated, message: "rewrite: suffix(from: Ordinal(UInt($0)))")
-        @inlinable
-        public borrowing func suffix<Position: BinaryInteger>(from start: Position) -> Self {
-            suffix(from: Ordinal(UInt(start)))
-        }
-
-        @_disfavoredOverload
-        @available(*, deprecated, message: "rewrite: unit(at: Ordinal(UInt($0)))")
-        @inlinable
-        public borrowing func unit<Position: BinaryInteger>(at index: Position) -> Path.Char {
-            unit(at: Ordinal(UInt(index)))
-        }
-
-        @available(*, deprecated, renamed: "combine(into:)")
-        @inlinable
-        public borrowing func hashCodeUnits(into hasher: inout Hasher) {
-            combine(into: &hasher)
-        }
-    }
-
 #endif

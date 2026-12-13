@@ -13,13 +13,6 @@
             unsafe self.init(_unchecked: Path.Unique(adopting: pointer, count: count))
         }
 
-        @_disfavoredOverload
-        @available(*, deprecated, message: "rewrite: Tagged.init(adopting: $0, count: Cardinal(UInt($1)))")
-        @inlinable
-        public init<Count: BinaryInteger>(adopting pointer: UnsafeMutablePointer<Path.Char>, count: Count) {
-            unsafe self.init(adopting: pointer, count: Cardinal(UInt(count)))
-        }
-
         @inlinable
         public init(copying view: borrowing String::String.Borrowed) {
             self.init(_unchecked: Path.Unique(copying: view))
