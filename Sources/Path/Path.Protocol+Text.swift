@@ -41,13 +41,24 @@
                 if unit == 0 { throw .containsInteriorNUL }
                 if unit < 0x20 || unit == 0x7F { throw .containsControlCharacters }
             }
-            unsafe self.init(count: Cardinal(UInt(units.count))) { base in
-                var index = 0
-                for unit in units {
-                    unsafe base[index] = unit
-                    index += 1
+            #if os(Windows)
+                let verbatim = units.starts(with: [0x5C, 0x5C, 0x3F, 0x5C] as [UInt16])
+                unsafe self.init(count: Cardinal(UInt(units.count))) { base in
+                    var index = 0
+                    for unit in units {
+                        unsafe base[index] = !verbatim && unit == 0x2F ? 0x5C : unit
+                        index += 1
+                    }
                 }
-            }
+            #else
+                unsafe self.init(count: Cardinal(UInt(units.count))) { base in
+                    var index = 0
+                    for unit in units {
+                        unsafe base[index] = unit
+                        index += 1
+                    }
+                }
+            #endif
         }
 
         @inlinable

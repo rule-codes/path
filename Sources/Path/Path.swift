@@ -91,27 +91,7 @@
             } catch {
                 preconditionFailure("Invalid path literal: \(value) (\(error))")
             }
-            #if os(Windows)
-                if !Self.verbatim(self) {
-                    let source = self
-                    self = unsafe Path(count: Cardinal(UInt(source.count))) { base in
-                        let units = source.content
-                        for index in units.indices {
-                            unsafe base[index] = units[index] == 0x2F ? 0x5C : units[index]
-                        }
-                    }
-                }
-            #endif
         }
-
-        #if os(Windows)
-            @usableFromInline
-            static func verbatim(_ path: Path) -> Bool {
-                let content = path.content
-                return content.count >= 4
-                    && content[0] == 0x5C && content[1] == 0x5C && content[2] == 0x3F && content[3] == 0x5C
-            }
-        #endif
     }
 
     extension Path: ExpressibleByStringInterpolation {}

@@ -132,6 +132,26 @@ import Testing
         }
     }
 
+    extension `Path Tests`.Conformance {
+
+        @Test
+        func `a literal and validating hold the same path`() throws {
+            #expect(try Path(validating: "a/b") == Path("a/b"))
+        }
+
+        #if os(Windows)
+            @Test
+            func `validating turns a slash into a backslash`() throws {
+                #expect(try Path(validating: "a/b").string == "a\\b")
+            }
+
+            @Test
+            func `validating keeps the slash of a verbatim path`() throws {
+                #expect(try Path(validating: "\\\\?\\C:/a").string == "\\\\?\\C:/a")
+            }
+        #endif
+    }
+
     extension `Path Tests`.Unique {
 
         @Test
