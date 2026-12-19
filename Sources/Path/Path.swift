@@ -5,8 +5,7 @@
 
     @frozen
     @safe
-    // swift-linter:disable:next unchecked sendable without reason
-    // REASON: `_storage` is a `ManagedBuffer`, a class, which is not `Sendable`. Its header and elements are
+    // SAFETY: `_storage` is a `ManagedBuffer`, a class, which is not `Sendable`. Its header and elements are
     // written once, in `init(count:initializingWith:)`, before the path is visible, and never again.
     public struct Path: @unchecked Sendable {
 
@@ -24,8 +23,7 @@
     extension Path: _PathProtocol {
 
         @inlinable
-        // swift-linter:disable:next unsafe pointer in public signature
-        // REASON: a C call takes the terminated buffer this writes, or hands back the one it allocated; the pointer is the point, and span gives the safe form.
+        @unsafe
         public init(count: Cardinal, initializingWith body: (UnsafeMutablePointer<Char>) -> Void) {
             let count = Int(bitPattern: count)
             let storage = ManagedBuffer<Int, Char>.create(minimumCapacity: count + 1) { _ in count }

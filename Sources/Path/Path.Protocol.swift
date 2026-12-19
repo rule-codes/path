@@ -2,8 +2,7 @@
 
     public protocol _PathProtocol: ~Copyable {
 
-        // swift-linter:disable:next unsafe pointer in public signature
-        // REASON: a C call takes the terminated buffer this writes, or hands back the one it allocated; the pointer is the point, and span gives the safe form.
+        @unsafe
         init(count: Cardinal, initializingWith body: (UnsafeMutablePointer<Path.Char>) -> Void)
 
         var count: Int { get }

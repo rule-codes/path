@@ -7,8 +7,7 @@
 
         @frozen
         @safe
-        // swift-linter:disable:next unchecked sendable without reason
-        // REASON: the path owns `_base` alone: it is `~Copyable`, so one value at a time reaches the buffer,
+        // SAFETY: the path owns `_base` alone: it is `~Copyable`, so one value at a time reaches the buffer,
         // and a value sent to another thread takes the buffer with it.
         public struct Unique: ~Copyable, @unchecked Sendable {
 
@@ -38,8 +37,7 @@
     extension Path.Unique: _PathProtocol {
 
         @inlinable
-        // swift-linter:disable:next unsafe pointer in public signature
-        // REASON: a C call takes the terminated buffer this writes, or hands back the one it allocated; the pointer is the point, and span gives the safe form.
+        @unsafe
         public init(count: Cardinal, initializingWith body: (UnsafeMutablePointer<Path.Char>) -> Void) {
             let count = Int(bitPattern: count)
             let base = UnsafeMutablePointer<Path.Char>.allocate(capacity: count + 1)
@@ -63,8 +61,7 @@
     extension Path.Unique {
 
         @inlinable
-        // swift-linter:disable:next unsafe pointer in public signature
-        // REASON: a C call takes the terminated buffer this writes, or hands back the one it allocated; the pointer is the point, and span gives the safe form.
+        @unsafe
         public init(adopting pointer: UnsafeMutablePointer<Path.Char>, count: Cardinal) {
             let count = Int(bitPattern: count)
             #if DEBUG
@@ -78,8 +75,6 @@
 
         @unsafe
         @inlinable
-        // swift-linter:disable:next unsafe pointer in public signature
-        // REASON: a C call takes the terminated buffer this writes, or hands back the one it allocated; the pointer is the point, and span gives the safe form.
         public consuming func take() -> (pointer: UnsafeMutablePointer<Path.Char>, count: Int) {
             let result = unsafe (_base, _count)
             discard self

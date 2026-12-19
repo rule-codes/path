@@ -13,8 +13,6 @@
         @_disfavoredOverload
         @inlinable
         @unsafe
-        // swift-linter:disable:next unsafe pointer in public signature
-        // REASON: a C call such as execve takes a terminated array of terminated paths; the pointer is the point.
         public func callAsFunction<S: StringProtocol, E: Swift::Error, R: ~Copyable>(
             _ strings: [S],
             _ body: (UnsafePointer<UnsafePointer<Path.Char>?>) throws(E) -> R
@@ -35,8 +33,6 @@
 
         @inlinable
         @unsafe
-        // swift-linter:disable:next unsafe pointer in public signature
-        // REASON: a C call such as execve takes a terminated array of terminated paths; the pointer is the point.
         public func callAsFunction<S: StringProtocol, E: Swift::Error, R: ~Copyable>(
             _ strings: [S],
             _ body: (UnsafePointer<UnsafePointer<Path.Char>?>) throws(Path.String.Error<E>) -> R
@@ -53,8 +49,6 @@
 
         @inlinable
         @unsafe
-        // swift-linter:disable:next unsafe pointer in public signature
-        // REASON: a C call such as execve takes a terminated array of terminated paths; the pointer is the point.
         public func callAsFunction<S: StringProtocol, R: ~Copyable>(
             _ strings: [S],
             _ body: (UnsafePointer<UnsafePointer<Path.Char>?>) -> R
@@ -70,8 +64,6 @@
         @_disfavoredOverload
         @inlinable
         @unsafe
-        // swift-linter:disable:next unsafe pointer in public signature
-        // REASON: a C call such as execve takes a terminated array of terminated paths; the pointer is the point.
         public func callAsFunction<
             S1: StringProtocol,
             S2: StringProtocol,
@@ -107,8 +99,6 @@
 
         @inlinable
         @unsafe
-        // swift-linter:disable:next unsafe pointer in public signature
-        // REASON: a C call such as execve takes a terminated array of terminated paths; the pointer is the point.
         public func callAsFunction<
             S1: StringProtocol,
             S2: StringProtocol,
@@ -141,8 +131,6 @@
 
         @inlinable
         @unsafe
-        // swift-linter:disable:next unsafe pointer in public signature
-        // REASON: a C call such as execve takes a terminated array of terminated paths; the pointer is the point.
         public func callAsFunction<S1: StringProtocol, S2: StringProtocol, R: ~Copyable>(
             _ strings1: [S1],
             _ strings2: [S2],

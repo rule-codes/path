@@ -23,8 +23,7 @@
     extension Path.Small: _PathProtocol {
 
         @inlinable
-        // swift-linter:disable:next unsafe pointer in public signature
-        // REASON: a C call takes the terminated buffer this writes, or hands back the one it allocated; the pointer is the point, and span gives the safe form.
+        @unsafe
         public init(count: Cardinal, initializingWith body: (UnsafeMutablePointer<Path.Char>) -> Void) {
             let units = count
             let count = Int(bitPattern: count)
