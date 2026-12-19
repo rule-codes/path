@@ -25,7 +25,7 @@ import Testing
         func `valid text serializes to its encoded code units`() throws {
             let path = try Path(validating: "/tmp/é")
             #if os(Windows)
-                let expected: [UInt8] = Swift.Array("/tmp/é".utf16).flatMap { [UInt8($0 & 0xFF), UInt8($0 >> 8)] }
+                let expected: [UInt8] = Swift.Array("\\tmp\\é".utf16).flatMap { [UInt8($0 & 0xFF), UInt8($0 >> 8)] }
             #else
                 let expected: [UInt8] = Swift.Array("/tmp/é".utf8)
             #endif
