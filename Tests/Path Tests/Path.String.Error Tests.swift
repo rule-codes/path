@@ -1,12 +1,8 @@
 import Path
 import Testing
 
-extension `Path Tests` {
-    @Suite
-    struct `String Error` {}
-}
-
-extension `Path Tests`.`String Error` {
+@Suite
+struct `Path.String.Error Tests` {
     typealias Failure = Path.String.Error<Path.Error>
 
     @Test
