@@ -65,6 +65,21 @@
             }
         }
 
+        // CEILING: A body that throws the scope's own error gets the same copy: one allocation.
+        @Test
+        func `Path.String.Scope.callAsFunction with a body that throws the scope's error copies its string`() {
+            Self.record(
+                "Path.String.Scope.callAsFunction(_: S, _: (borrowing Path.Borrowed) throws(Path.String.Error<NestedBody>) -> R)",
+                expected: 1
+            ) {
+                do throws(Path.String.Error<Path.Error>) {
+                    Benchmark.consume(
+                        try Path.scope("/usr/local/bin") { path throws(Path.String.Error<Path.Error>) in path.count }
+                    )
+                } catch {}
+            }
+        }
+
         // CEILING: An array scope copies its strings and their terminated pointer array into one allocation.
         @Test
         func `Path.String.Scope.Array.callAsFunction(_:_:) makes one block`() {
@@ -84,6 +99,42 @@
                 do {
                     Benchmark.consume(
                         try unsafe Path.scope.array(arguments, environment) { a, b in
+                            unsafe a[0] != nil && b[0] != nil
+                        }
+                    )
+                } catch {}
+            }
+        }
+
+        // CEILING: A body that throws the scope's own error gets the same blocks: one allocation per array.
+        @Test
+        func `Path.String.Scope.Array.callAsFunction with a body that throws the scope's error makes one block`() {
+            let strings = ["/bin/sh", "-c", "true"]
+            Self.record(
+                "Path.String.Scope.Array.callAsFunction(_: [S], _: (UnsafePointer<UnsafePointer<Path.Char>?>) throws(Path.String.Error<E>) -> R)",
+                expected: 1
+            ) {
+                do throws(Path.String.Error<Path.Error>) {
+                    Benchmark.consume(
+                        try unsafe Path.scope.array(strings) { pointers throws(Path.String.Error<Path.Error>) in
+                            unsafe pointers[0] != nil
+                        }
+                    )
+                } catch {}
+            }
+        }
+
+        @Test
+        func `Path.String.Scope.Array.callAsFunction with a body that throws the scope's error makes one block per array`() {
+            let arguments = ["/bin/sh", "-c", "true"]
+            let environment = ["PATH=/usr/bin"]
+            Self.record(
+                "Path.String.Scope.Array.callAsFunction(_: [S1], _: [S2], _: (UnsafePointer<UnsafePointer<Path.Char>?>, UnsafePointer<UnsafePointer<Path.Char>?>) throws(Path.String.Error<E>) -> R)",
+                expected: 2
+            ) {
+                do throws(Path.String.Error<Path.Error>) {
+                    Benchmark.consume(
+                        try unsafe Path.scope.array(arguments, environment) { a, b throws(Path.String.Error<Path.Error>) in
                             unsafe a[0] != nil && b[0] != nil
                         }
                     )

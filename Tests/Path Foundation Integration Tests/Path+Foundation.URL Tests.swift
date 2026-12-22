@@ -40,4 +40,11 @@ extension `Path Tests`.`Foundation URL`.`Edge Case` {
         let url = URL(filePath: `Path Tests`.`Foundation URL`.root, directoryHint: .isDirectory)
         #expect(try Path(url).string == `Path Tests`.`Foundation URL`.root)
     }
+
+    #if !os(Windows)
+        @Test func `a trailing backslash is part of the name`() throws {
+            let url = URL(filePath: #"/Users/a/Letters\"#, directoryHint: .notDirectory)
+            #expect(try Path(url).string == #"/Users/a/Letters\"#)
+        }
+    #endif
 }
