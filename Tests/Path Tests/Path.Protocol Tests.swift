@@ -13,6 +13,20 @@ import Testing
 
         @Suite
         struct Small {}
+
+        #if os(Windows)
+            static let separator: Path.Char = 0x5C
+        #else
+            static let separator: Path.Char = 0x2F
+        #endif
+
+        static func native(_ text: Swift.String) -> Swift.String {
+            #if os(Windows)
+                Swift.String(text.map { $0 == "/" ? "\\" : $0 })
+            #else
+                text
+            #endif
+        }
     }
 
     extension `Path Tests`.Conformance {
@@ -23,10 +37,10 @@ import Testing
             let unique = try Path.Unique(validating: "/tmp/a b")
             let small = try Path.Small<256>(validating: "/tmp/a b")
             let spilled = try Path.Small<4>(validating: "/tmp/a b")
-            #expect(shared.string == "/tmp/a b")
-            #expect(unique.string == "/tmp/a b")
-            #expect(small.string == "/tmp/a b")
-            #expect(spilled.string == "/tmp/a b")
+            #expect(shared.string == `Path Tests`.native("/tmp/a b"))
+            #expect(unique.string == `Path Tests`.native("/tmp/a b"))
+            #expect(small.string == `Path Tests`.native("/tmp/a b"))
+            #expect(spilled.string == `Path Tests`.native("/tmp/a b"))
         }
 
         @Test
@@ -64,21 +78,21 @@ import Testing
             #expect(a.hashValue == b.hashValue)
             let again = try Path(validating: "/usr/lib")
             #expect(Set([a, b, again]).count == 1)
-            #expect(a.string != "/usr/libx")
+            #expect(a.string != `Path Tests`.native("/usr/libx"))
         }
 
         @Test
         func `joining puts the separator between, when one is given`() throws {
             let a = try Path(validating: "/usr")
             let b = try Path(validating: "lib")
-            #expect(Path.joining(a.view, separator: 0x2F, b.view).string == "/usr/lib")
-            #expect(Path.joining(a.view, separator: nil, b.view).string == "/usrlib")
+            #expect(Path.joining(a.view, separator: `Path Tests`.separator, b.view).string == `Path Tests`.native("/usr/lib"))
+            #expect(Path.joining(a.view, separator: nil, b.view).string == `Path Tests`.native("/usrlib"))
         }
 
         @Test
         func `prefix and suffix copy code units`() throws {
             let path = try Path(validating: "/usr/lib")
-            #expect(path.prefix(4).string == "/usr")
+            #expect(path.prefix(4).string == `Path Tests`.native("/usr"))
             #expect(path.suffix(from: 5).string == "lib")
         }
 
@@ -86,7 +100,7 @@ import Testing
         func `text outside ASCII is kept, and only C0 controls and DEL are refused`() throws {
             for text in ["/tmp/é", "/tmp/\u{85}", "/tmp/\u{1F4C1}", "/tmp/\u{FF0F}"] {
                 let path = try Path(validating: text)
-                #expect(path.string == text)
+                #expect(path.string == `Path Tests`.native(text))
                 #if os(Windows)
                     #expect(path.count == text.utf16.count)
                 #else
@@ -100,10 +114,10 @@ import Testing
         @Test
         func `unit at a position, and the last separator`() throws {
             let path = try Path(validating: "/usr/lib")
-            #expect(path.unit(at: 4) == 0x2F)
-            #expect(Path.Scan.last(in: path.content, primary: 0x2F) == 4)
+            #expect(path.unit(at: 4) == `Path Tests`.separator)
+            #expect(Path.Scan.last(in: path.content, primary: `Path Tests`.separator) == 4)
             #expect(Path.Scan.last(in: path.content, primary: 0x5C, alt: 0x2F) == 4)
-            #expect(Path.Scan.last(in: path.content, primary: 0x5C) == nil)
+            #expect(Path.Scan.last(in: path.content, primary: 0x3A) == nil)
         }
 
         @Test
@@ -158,14 +172,14 @@ import Testing
         func `push grows the buffer and truncate keeps it`() throws {
             var path = try Path.Unique(validating: "/root")
             let name = try Path(validating: "child")
-            path.push(name.view, separator: 0x2F)
-            #expect(path.string == "/root/child")
+            path.push(name.view, separator: `Path Tests`.separator)
+            #expect(path.string == `Path Tests`.native("/root/child"))
             #expect(unsafe path.view.pointer[path.count] == 0)
             path.truncate(to: 5)
-            #expect(path.string == "/root")
-            path.push(name.view, separator: 0x2F)
-            path.push(name.view, separator: 0x2F)
-            #expect(path.string == "/root/child/child")
+            #expect(path.string == `Path Tests`.native("/root"))
+            path.push(name.view, separator: `Path Tests`.separator)
+            path.push(name.view, separator: `Path Tests`.separator)
+            #expect(path.string == `Path Tests`.native("/root/child/child"))
         }
 
         @Test
@@ -174,9 +188,9 @@ import Testing
             let (pointer, count) = unsafe path.take()
             #expect(count == 2)
             let again = unsafe Path.Unique(adopting: pointer, count: Cardinal(UInt(count)))
-            #expect(again.string == "/x")
+            #expect(again.string == `Path Tests`.native("/x"))
             let shared = again.shared()
-            #expect(shared.string == "/x")
+            #expect(shared.string == `Path Tests`.native("/x"))
         }
     }
 
