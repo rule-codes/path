@@ -25,30 +25,3 @@ jobs:
     if: ${{ !github.event.repository.private }}
     name: ci / matrix
     uses: rule-codes/.github/.github/workflows/swift-ci.yml@main
-
-  # Temporary, for coordination job 1491: names the test that ends the Windows run. Removed once it is read.
-  windows:
-    name: Windows, one suite at a time
-    runs-on: windows-2022
-    timeout-minutes: 40
-    env:
-      SWIFT_BACKTRACE: enable=yes
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: SwiftyLab/setup-swift@38f54a76b70d989321de9dc7c840618c08cf56e9 # v1.14.0
-        with:
-          swift-version: "6.4"
-          cache-snapshot: false
-      - name: Build and test
-        shell: bash
-        run: |
-          git config --global core.longpaths true
-          flags="--build-system native --enable-all-traits --scratch-path C:/b"
-          swift build $flags --build-tests
-          status=0
-          swift test $flags --skip-build || { status=$?; echo "whole run exited with $status"; }
-          for suite in Conformance Unique Small Components Extension Stem Sanitization Borrow Tagged Scope Serializable URL; do
-            echo "== $suite"
-            swift test $flags --skip-build --no-parallel --filter "$suite" || echo "$suite exited with $?"
-          done
-          exit $status
