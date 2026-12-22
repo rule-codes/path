@@ -55,7 +55,7 @@
                 }
                 let pointer = _inline.span.withUnsafeBufferPointer { buffer in
                     guard let base = buffer.baseAddress else {
-                        preconditionFailure("Path.Small: inline storage always holds the NUL")
+                        preconditionFailure()
                     }
                     return unsafe base
                 }

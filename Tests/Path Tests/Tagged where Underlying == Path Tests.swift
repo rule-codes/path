@@ -23,6 +23,12 @@
         }
 
         @Test
+        func `a tagged path holds the units of a span`() {
+            let source: Path = "swift"
+            #expect(Tagged::Tagged<Fixture, Path>(source.content).underlying == source)
+        }
+
+        @Test
         func `tagged namespace forwards Path namespaces`() {
             let _: Tagged::Tagged<Fixture, Path>.Error.Type = Path.Error.self
             let _: Tagged::Tagged<Fixture, Path>.String.Type = Path.String.self
@@ -35,6 +41,7 @@
         func `take transfers the tagged path buffer`() {
             let string = String(ascii: "path")
             let path = Tagged::Tagged<Fixture, Path.Unique>(copying: string.view)
+            #expect(path.count == 4)
             let (pointer, count) = unsafe path.take()
             defer { unsafe pointer.deallocate() }
 

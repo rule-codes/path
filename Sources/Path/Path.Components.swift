@@ -2,7 +2,7 @@
 
     extension Path {
 
-        @frozen public struct Components: Sendable {
+        @frozen public struct Components {
 
             public let path: Path
 

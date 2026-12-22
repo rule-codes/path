@@ -30,21 +30,4 @@
         }
     }
 
-    extension Path.Scan {
-
-        @available(
-            *,
-            deprecated,
-            message: "last(in:primary:alt:) returns the position as an Ordinal; where an Int is needed, convert it with Int(bitPattern:)"
-        )
-        @inlinable
-        public static func lastSeparatorIndex(
-            in bytes: Swift::Span<Path.Char>,
-            primary: Path.Char,
-            alt: Path.Char? = nil
-        ) -> Int? {
-            last(in: bytes, primary: primary, alt: alt).map { Int(bitPattern: $0) }
-        }
-    }
-
 #endif

@@ -19,6 +19,13 @@ import Testing
         }
 
         @Test
+        func `the last component needs no separator after it, nor the first one before it`() throws {
+            let components = Path.Components(try Path(validating: "usr/bin"))
+            #expect(components.map(\.string) == ["usr", "bin"])
+            #expect(components.reversed().map(\.string) == ["bin", "usr"])
+        }
+
+        @Test
         func `a root has no components`() throws {
             #expect(Path.Components(try Path(validating: "/")).isEmpty)
         }

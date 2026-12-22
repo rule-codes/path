@@ -87,7 +87,7 @@
             do throws(Path.Error) {
                 try self.init(validating: value)
             } catch {
-                preconditionFailure("Invalid path literal: \(value) (\(error))")
+                preconditionFailure()
             }
         }
     }

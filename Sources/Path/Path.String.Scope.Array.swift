@@ -13,57 +13,6 @@
         @_disfavoredOverload
         @inlinable
         @unsafe
-        public func callAsFunction<S: StringProtocol, E: Swift::Error, R: ~Copyable>(
-            _ strings: [S],
-            _ body: (UnsafePointer<UnsafePointer<Path.Char>?>) throws(E) -> R
-        ) throws(Path.String.Error<E>) -> R {
-            let pointers: UnsafeMutablePointer<UnsafePointer<Path.Char>?>
-            do throws(Path.String.Conversion.Error) {
-                try unsafe pointers = _allocateTerminatedArray(strings, offset: 0)
-            } catch {
-                throw .conversion(error)
-            }
-            defer { unsafe _deallocateTerminatedArray(pointers) }
-            do throws(E) {
-                return try unsafe body(UnsafePointer(pointers))
-            } catch {
-                throw .body(error)
-            }
-        }
-
-        @inlinable
-        @unsafe
-        public func callAsFunction<S: StringProtocol, E: Swift::Error, R: ~Copyable>(
-            _ strings: [S],
-            _ body: (UnsafePointer<UnsafePointer<Path.Char>?>) throws(Path.String.Error<E>) -> R
-        ) throws(Path.String.Error<E>) -> R {
-            let pointers: UnsafeMutablePointer<UnsafePointer<Path.Char>?>
-            do throws(Path.String.Conversion.Error) {
-                try unsafe pointers = _allocateTerminatedArray(strings, offset: 0)
-            } catch {
-                throw .conversion(error)
-            }
-            defer { unsafe _deallocateTerminatedArray(pointers) }
-            return try unsafe body(UnsafePointer(pointers))
-        }
-
-        @inlinable
-        @unsafe
-        public func callAsFunction<S: StringProtocol, R: ~Copyable>(
-            _ strings: [S],
-            _ body: (UnsafePointer<UnsafePointer<Path.Char>?>) -> R
-        ) throws(Path.String.Conversion.Error) -> R {
-            let pointers = try unsafe _allocateTerminatedArray(strings, offset: 0)
-            defer { unsafe _deallocateTerminatedArray(pointers) }
-            return unsafe body(UnsafePointer(pointers))
-        }
-    }
-
-    extension Path.String.Scope.Array {
-
-        @_disfavoredOverload
-        @inlinable
-        @unsafe
         public func callAsFunction<
             S1: StringProtocol,
             S2: StringProtocol,

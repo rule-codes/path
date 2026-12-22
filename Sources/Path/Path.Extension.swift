@@ -2,7 +2,7 @@
 
     extension Path {
 
-        @frozen public struct Extension: Copyable, Sendable, Hashable {
+        @frozen public struct Extension: Copyable, Hashable {
 
             @usableFromInline
             internal let _value: Swift::String
@@ -83,7 +83,7 @@
             do throws(Error) {
                 try self.init(value)
             } catch {
-                preconditionFailure("Invalid extension literal: \(value) (\(error))")
+                preconditionFailure()
             }
         }
     }

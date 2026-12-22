@@ -65,10 +65,7 @@
         public init(adopting pointer: UnsafeMutablePointer<Path.Char>, count: Cardinal) {
             let count = Int(bitPattern: count)
             #if DEBUG
-                precondition(
-                    unsafe pointer[count] == String::String.terminator,
-                    "Path.Unique: adopted buffer must be null-terminated"
-                )
+                precondition(unsafe pointer[count] == String::String.terminator)
             #endif
             unsafe self.init(_base: pointer, count: count, capacity: count)
         }
@@ -112,7 +109,7 @@
         @inlinable
         public mutating func truncate(to count: Cardinal) {
             let count = Int(bitPattern: count)
-            precondition(count >= 0 && count <= _count, "Path.Unique.truncate: count out of range")
+            precondition(count >= 0 && count <= _count)
             _count = count
             unsafe _base[_count] = String::String.terminator
         }

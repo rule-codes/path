@@ -2,7 +2,7 @@
 
     extension Path {
 
-        @frozen public struct Stem: Copyable, Sendable, Hashable {
+        @frozen public struct Stem: Copyable, Hashable {
 
             @usableFromInline
             internal let _value: Swift::String
@@ -74,7 +74,7 @@
             do throws(Error) {
                 try self.init(value)
             } catch {
-                preconditionFailure("Invalid stem literal: \(value) (\(error))")
+                preconditionFailure()
             }
         }
     }

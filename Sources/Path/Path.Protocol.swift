@@ -65,7 +65,7 @@
         public borrowing func prefix(_ count: Cardinal) -> Self {
             let units = count
             let count = Int(bitPattern: count)
-            precondition(count >= 0 && count <= view.count, "Path.prefix: count out of range")
+            precondition(count >= 0 && count <= view.count)
             let pointer = unsafe view.pointer
             return unsafe Self(count: units) { unsafe $0.initialize(from: pointer, count: count) }
         }
@@ -73,7 +73,7 @@
         @inlinable
         public borrowing func suffix(from start: Ordinal) -> Self {
             let start = Int(bitPattern: start)
-            precondition(start >= 0 && start <= view.count, "Path.suffix: start out of range")
+            precondition(start >= 0 && start <= view.count)
             let pointer = unsafe view.pointer + start
             let count = view.count - start
             return unsafe Self(count: Cardinal(UInt(count))) { unsafe $0.initialize(from: pointer, count: count) }
@@ -93,7 +93,7 @@
         @inlinable
         public borrowing func unit(at index: Ordinal) -> Path.Char {
             let index = Int(bitPattern: index)
-            precondition(index >= 0 && index < view.count, "Path.unit(at:): index out of range")
+            precondition(index >= 0 && index < view.count)
             return unsafe view.pointer[index]
         }
 
