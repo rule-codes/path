@@ -3,7 +3,7 @@ import Binary_Standard_Library_Integration
 import Path
 import Testing
 
-#if os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS) || os(Linux) || os(Android) || os(OpenBSD) || os(Windows)
+#if os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS) || os(Linux) || os(Android) || os(OpenBSD) || os(Windows) || os(WASI)
 
     @Suite
     struct `Path+Binary.Serializable Tests` {

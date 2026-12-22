@@ -69,7 +69,7 @@ let package = Package(
                     "PATH_AVAILABLE",
                     .when(platforms: [
                         .macOS, .iOS, .tvOS, .watchOS, .visionOS,
-                        .linux, .windows, .android, .openbsd,
+                        .linux, .windows, .android, .openbsd, .wasi,
                     ])
                 )
             ]
