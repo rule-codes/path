@@ -8,7 +8,7 @@ import Testing
 
         @Test
         func `checking takes a text validating takes`() {
-            #expect(Path(checking: "/usr/bin")?.string == "/usr/bin")
+            #expect(Path(checking: "/usr/bin")?.string == `Path Tests`.native("/usr/bin"))
         }
 
         @Test
