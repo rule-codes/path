@@ -16,6 +16,11 @@ import Testing
             #expect(Path(checking: "") == nil)
             #expect(Path(checking: "a\nb") == nil)
         }
+
+        @Test
+        func `portable separates components with a slash on every platform`() {
+            #expect(("Sources/A/File.swift" as Path).portable == "Sources/A/File.swift")
+        }
     }
 
 #endif

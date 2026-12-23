@@ -66,6 +66,15 @@
             let buffer = unsafe UnsafeBufferPointer(start: view.pointer, count: view.count)
             return unsafe Swift::String(decoding: buffer, as: Path.Codec.self)
         }
+
+        @inlinable
+        public var portable: Swift::String {
+            #if os(Windows)
+                Swift::String(string.map { $0 == "\\" ? "/" : $0 })
+            #else
+                string
+            #endif
+        }
     }
 
     extension Swift::String {
