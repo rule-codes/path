@@ -4,22 +4,11 @@
 
     extension Path.Canonical {
 
-        @frozen public enum Error: Swift::Error {
+        @frozen public enum Error: Swift::Error, Equatable {
 
             case path(Path.Resolution.Error)
 
             case platform(Error::Error)
-        }
-    }
-
-    extension Path.Canonical.Error: Equatable {
-
-        public static func == (lhs: Self, rhs: Self) -> Bool {
-            switch (lhs, rhs) {
-            case (.path(let l), .path(let r)): return l == r
-            case (.platform(let l), .platform(let r)): return l == r
-            default: return false
-            }
         }
     }
 
