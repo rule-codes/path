@@ -36,5 +36,25 @@
                 #expect(ends)
             }
         #endif
+
+        @Test(arguments: [
+            ("a/./b/../c", [9..<10, 0..<1] as [Swift.Range<Ordinal>]),
+            ("../a/..", [0..<2]),
+            ("/..", []),
+            ("a/..", []),
+        ])
+        func `walks the components of the normalized form, last first`(
+            text: Swift.String,
+            components: [Swift.Range<Ordinal>]
+        ) throws {
+            #if !os(Windows)
+                let path = try Path(validating: text)
+                let layout = path.layout(style: .posix)
+                var walk = layout.resolvedWalk
+                var found: [Swift.Range<Ordinal>] = []
+                while let component = walk.component(in: layout) { found.append(component) }
+                #expect(found == components)
+            #endif
+        }
     }
 #endif

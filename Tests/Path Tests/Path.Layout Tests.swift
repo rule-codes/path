@@ -32,5 +32,38 @@
                 #expect(found == components)
             #endif
         }
+
+        @Test(arguments: [
+            ("/a//bc/", Path.Style.posix, [4..<6, 1..<2] as [Swift.Range<Ordinal>]),
+            ("/", .posix, []),
+            ("C:\\a/b", .windows, [5..<6, 3..<4]),
+        ])
+        func `gives the components before a position, last first`(
+            text: Swift.String,
+            style: Path.Style,
+            components: [Swift.Range<Ordinal>]
+        ) throws {
+            #if !os(Windows)
+                let path = try Path(validating: text)
+                let layout = path.layout(style: style)
+                var found: [Swift.Range<Ordinal>] = []
+                var position = Ordinal(UInt(layout.units.count))
+                while let component = layout.component(before: position) {
+                    found.append(component)
+                    position = component.lowerBound
+                }
+                #expect(found == components)
+            #endif
+        }
+
+        @Test
+        func `takes units that hold no root as components from the start`() throws {
+            #if !os(Windows)
+                let path = try Path(validating: "C:\\a")
+                let layout = Path.Layout(rootless: path.layout(style: .windows).units, style: .windows)
+                #expect(layout.rootEnd == 0)
+                #expect(layout.component(from: 0) == 0..<2)
+            #endif
+        }
     }
 #endif

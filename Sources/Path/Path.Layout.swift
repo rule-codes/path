@@ -61,6 +61,15 @@
                 self.kind = kind
                 self.rootEnd = Ordinal(UInt(length))
             }
+
+            @inlinable
+            @_lifetime(copy units)
+            public init(rootless units: Swift::Span<Path.Char>, style: Style = .native) {
+                self.units = units
+                self.style = style
+                self.kind = nil
+                self.rootEnd = 0
+            }
         }
     }
 
@@ -74,6 +83,13 @@
             var end = start
             while end < units.count, !_separates(units[end]) { end += 1 }
             return Ordinal(UInt(start))..<Ordinal(UInt(end))
+        }
+
+        @inlinable
+        public func component(before position: Ordinal) -> Swift::Range<Ordinal>? {
+            let end = Swift.min(Int(bitPattern: position), units.count)
+            guard let range = _component(before: end) else { return nil }
+            return Ordinal(UInt(range.lowerBound))..<Ordinal(UInt(range.upperBound))
         }
 
         @inlinable
@@ -160,6 +176,9 @@
                 put(_rootUnit(at: index))
             }
         }
+
+        @inlinable
+        public var resolvedWalk: Walk { Walk(from: units.count, resolves: true, skipsCurrent: true) }
 
         @inlinable
         internal var _walk: Walk { Walk(from: units.count, resolves: false, skipsCurrent: false) }
