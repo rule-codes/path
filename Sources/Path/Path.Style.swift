@@ -3,17 +3,28 @@
     extension Path {
 
         @frozen
-        @usableFromInline
-        internal enum Style: Hashable, Sendable {
-            case posix
-            case windows
+        public struct Style: Hashable, Sendable {
+
+            @usableFromInline
+            internal let isWindows: Bool
+
+            @inlinable
+            internal init(isWindows: Bool) {
+                self.isWindows = isWindows
+            }
         }
     }
 
     extension Path.Style {
 
         @inlinable
-        internal static var native: Self {
+        public static var posix: Self { Self(isWindows: false) }
+
+        @inlinable
+        public static var windows: Self { Self(isWindows: true) }
+
+        @inlinable
+        public static var native: Self {
             #if os(Windows)
                 .windows
             #else
