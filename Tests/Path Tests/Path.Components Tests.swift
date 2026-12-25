@@ -26,6 +26,13 @@ import Testing
         }
 
         @Test
+        func `components are equal when their paths are, not when their names are`() throws {
+            let components = Path.Components(try Path(validating: "usr/bin"))
+            #expect(components == Path.Components(try Path(validating: "usr/bin")))
+            #expect(components != Path.Components(try Path(validating: "usr//bin")))
+        }
+
+        @Test
         func `a root has no components`() throws {
             #expect(Path.Components(try Path(validating: "/")).isEmpty)
         }

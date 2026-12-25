@@ -3,7 +3,7 @@
     extension Path {
 
         @frozen
-        public struct Style: Hashable, Sendable {
+        public struct Style: Hashable {
 
             @usableFromInline
             internal let isWindows: Bool

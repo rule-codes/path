@@ -13,6 +13,8 @@
 
     extension Path.String.Error: Equatable where Body: Equatable {}
 
+    extension Path.String.Error: Hashable where Body: Hashable {}
+
     extension Path.String.Error {
 
         @inlinable

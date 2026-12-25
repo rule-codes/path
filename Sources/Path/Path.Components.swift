@@ -2,7 +2,7 @@
 
     extension Path {
 
-        @frozen public struct Components {
+        @frozen public struct Components: Hashable {
 
             public let path: Path
 

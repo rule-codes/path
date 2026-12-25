@@ -5,7 +5,7 @@
 
     extension Path.String {
 
-        @frozen public struct Scope {
+        @frozen public struct Scope: Hashable {
 
             @inlinable
             public init() {}
