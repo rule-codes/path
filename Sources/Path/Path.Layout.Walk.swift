@@ -61,4 +61,7 @@
         }
     }
 
+    extension Path.Layout.Walk: Swift.Equatable {}
+    extension Path.Layout.Walk: Swift.Hashable {}
+
 #endif
