@@ -15,8 +15,8 @@
     extension `Path Tests`.Tagged {
 
         @Test
-        func `copying a string view preserves the path length`() {
-            let string = String(ascii: "swift")
+        func `copying a string view preserves the path length`() throws {
+            let string = try String(ascii: "swift")
             let path = Tagged::Tagged<Fixture, Path>(copying: string.view)
 
             #expect(path.count == 5)
@@ -38,8 +38,8 @@
         }
 
         @Test
-        func `take transfers the tagged path buffer`() {
-            let string = String(ascii: "path")
+        func `take transfers the tagged path buffer`() throws {
+            let string = try String(ascii: "path")
             let path = Tagged::Tagged<Fixture, Path.Unique>(copying: string.view)
             #expect(path.count == 4)
             let (pointer, count) = unsafe path.take()
