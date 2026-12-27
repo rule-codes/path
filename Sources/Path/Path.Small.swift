@@ -27,12 +27,12 @@
         public init(count: Cardinal, initializingWith body: (UnsafeMutablePointer<Path.Char>) -> Void) {
             let units = count
             let count = Int(bitPattern: count)
+            precondition(count >= 0, "A path and its terminator fit in memory")
             var inline = InlineArray<capacity, Path.Char>(repeating: String::String.terminator)
             if count < capacity {
                 var units = inline.mutableSpan
                 units.withUnsafeMutableBufferPointer { buffer in
-                    guard let base = buffer.baseAddress else { return }
-                    unsafe body(base)
+                    if let base = buffer.baseAddress { unsafe body(base) }
                 }
                 self._spill = nil
             } else {
@@ -49,17 +49,10 @@
         public var view: Path.Borrowed {
             @_lifetime(borrow self) borrowing get {
                 if let spill = _spill {
-                    let pointer = unsafe spill._storage.withUnsafeMutablePointerToElements { unsafe UnsafePointer($0) }
-                    let view = unsafe Path.Borrowed(pointer, count: Cardinal(UInt(_count)))
-                    return unsafe _overrideLifetime(view, borrowing: self)
+                    return unsafe _overrideLifetime(spill.view, borrowing: self)
                 }
-                let pointer = _inline.span.withUnsafeBufferPointer { buffer in
-                    guard let base = buffer.baseAddress else {
-                        preconditionFailure()
-                    }
-                    return unsafe base
-                }
-                let view = unsafe Path.Borrowed(pointer, count: Cardinal(UInt(_count)))
+                let pointer = _inline.span.withUnsafeBufferPointer { unsafe $0.baseAddress.unsafelyUnwrapped }
+                let view = unsafe Path.Borrowed(pointer, count: Cardinal(UInt(bitPattern: _count)))
                 return unsafe _overrideLifetime(view, borrowing: self)
             }
         }

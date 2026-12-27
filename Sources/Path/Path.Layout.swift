@@ -25,7 +25,7 @@
                 var length = 0
                 var kind: Path.Root.Kind?
                 func separates(_ unit: Path.Char) -> Bool {
-                    windows ? unit == 0x5C || (!verbatim && unit == 0x2F) : unit == 0x2F
+                    unit == 0x5C || (!verbatim && unit == 0x2F)
                 }
                 if !windows {
                     if units.count > 0, units[0] == 0x2F { (kind, length) = (.directory, 1) }
@@ -76,20 +76,34 @@
     extension Path.Layout {
 
         @inlinable
+        internal var _rootLength: Int { Int(bitPattern: rootEnd) }
+
+        @inlinable
         public func component(from position: Ordinal) -> Swift::Range<Ordinal>? {
-            var start = Swift.max(Int(bitPattern: position), _rootLength)
-            while start < units.count, _separates(units[start]) { start += 1 }
-            guard start < units.count else { return nil }
-            var end = start
-            while end < units.count, !_separates(units[end]) { end += 1 }
-            return Ordinal(UInt(start))..<Ordinal(UInt(end))
+            guard let start = Int(exactly: position), let range = _component(from: start) else { return nil }
+            return Self._positions(range)
         }
 
         @inlinable
         public func component(before position: Ordinal) -> Swift::Range<Ordinal>? {
-            let end = Swift.min(Int(bitPattern: position), units.count)
+            let end = Int(bitPattern: Swift.min(position, Ordinal(UInt(units.count))))
             guard let range = _component(before: end) else { return nil }
-            return Ordinal(UInt(range.lowerBound))..<Ordinal(UInt(range.upperBound))
+            return Self._positions(range)
+        }
+
+        @inlinable
+        internal static func _positions(_ range: Swift::Range<Int>) -> Swift::Range<Ordinal> {
+            Ordinal(UInt(range.lowerBound))..<Ordinal(UInt(range.upperBound))
+        }
+
+        @inlinable
+        internal func _component(from position: Int) -> Swift::Range<Int>? {
+            var start = Swift.max(position, _rootLength)
+            while start < units.count, _separates(units[start]) { start += 1 }
+            guard start < units.count else { return nil }
+            var end = start
+            while end < units.count, !_separates(units[end]) { end += 1 }
+            return start..<end
         }
 
         @inlinable
@@ -104,7 +118,9 @@
         }
 
         @inlinable
-        internal var _rootLength: Int { Int(bitPattern: rootEnd) }
+        internal func _unit(at index: Int) -> Path.Char? {
+            index >= 0 && index < units.count ? units[index] : nil
+        }
 
         @inlinable
         internal var _separator: Path.Char { style == .windows ? 0x5C : 0x2F }
@@ -130,25 +146,30 @@
         }
 
         @inlinable
+        internal func _unit(of range: Swift::Range<Int>, at offset: Int) -> Path.Char {
+            units[range.lowerBound + offset]
+        }
+
+        @inlinable
         internal func _isCurrent(_ range: Swift::Range<Int>) -> Bool {
-            range.count == 1 && units[range.lowerBound] == 0x2E
+            range.count == 1 && _unit(of: range, at: 0) == 0x2E
         }
 
         @inlinable
         internal func _isParent(_ range: Swift::Range<Int>) -> Bool {
-            range.count == 2 && units[range.lowerBound] == 0x2E && units[range.lowerBound + 1] == 0x2E
+            range.count == 2 && _unit(of: range, at: 0) == 0x2E && _unit(of: range, at: 1) == 0x2E
         }
 
         @inlinable
         internal func _isDrive(_ range: Swift::Range<Int>) -> Bool {
-            range.count >= 2 && units[range.lowerBound + 1] == 0x3A
+            range.count >= 2 && _unit(of: range, at: 1) == 0x3A
         }
 
         @inlinable
         internal func _equal(_ range: Swift::Range<Int>, _ other: borrowing Self, _ otherRange: Swift::Range<Int>) -> Bool {
             guard range.count == otherRange.count else { return false }
             for offset in 0..<range.count
-            where units[range.lowerBound + offset] != other.units[otherRange.lowerBound + offset] {
+            where _unit(of: range, at: offset) != other._unit(of: otherRange, at: offset) {
                 return false
             }
             return true
@@ -228,13 +249,14 @@
             guard kind == other.kind else { return false }
             var count = _rootLength
             var otherCount = other._rootLength
-            if style == .windows, kind == .share || kind == .verbatim {
+            if kind == .share || kind == .verbatim {
                 if count > 0, _rootUnit(at: count - 1) == _separator { count -= 1 }
                 if otherCount > 0, other._rootUnit(at: otherCount - 1) == _separator { otherCount -= 1 }
             }
             guard count == otherCount else { return false }
-            for index in 0..<count where _folded(_rootUnit(at: index)) != _folded(other._rootUnit(at: index)) {
-                return false
+            while count > 0 {
+                count -= 1
+                if _folded(_rootUnit(at: count)) != _folded(other._rootUnit(at: count)) { return false }
             }
             return true
         }

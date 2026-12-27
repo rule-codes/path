@@ -93,7 +93,40 @@ import Testing
         func `prefix and suffix copy code units`() throws {
             let path = try Path(validating: "/usr/lib")
             #expect(path.prefix(4).string == `Path Tests`.native("/usr"))
-            #expect(path.suffix(from: 5).string == "lib")
+            #expect(path.suffix(from: 5)?.string == "lib")
+        }
+
+        @Test
+        func `a prefix takes at most the whole path, and a suffix past the end is none`() throws {
+            let path = try Path(validating: "/usr/lib")
+            #expect(path.prefix(0).count == 0)
+            #expect(path.prefix(8) == path)
+            #expect(path.prefix(9) == path)
+            #expect(path.prefix(.max) == path)
+            #expect(path.suffix(from: 0) == path)
+            #expect(path.suffix(from: 8)?.count == 0)
+            #expect(path.suffix(from: 9) == nil)
+            #expect(path.suffix(from: Ordinal(UInt.max)) == nil)
+        }
+
+        @Test
+        func `a hash tells where one path ends and the next begins`() {
+            func hash(_ first: Path, _ second: Path) -> Int {
+                var hasher = Hasher()
+                first.combine(into: &hasher)
+                second.combine(into: &hasher)
+                return hasher.finalize()
+            }
+            #expect(hash("ab", "c") != hash("a", "bc"))
+        }
+
+        @Test
+        func `every store holds an empty path`() {
+            #expect(unsafe Path(count: 0) { _ in }.string.isEmpty)
+            #expect(unsafe Path.Small<4>(count: 0) { _ in }.string.isEmpty)
+            #expect(unsafe Path.Small<0>(count: 0) { _ in }.string.isEmpty)
+            let unique = unsafe Path.Unique(count: 0) { _ in }
+            #expect(unique.string.isEmpty)
         }
 
         @Test
@@ -112,9 +145,9 @@ import Testing
         }
 
         @Test
-        func `unit at a position, and the last separator`() throws {
+        func `the last separator`() throws {
             let path = try Path(validating: "/usr/lib")
-            #expect(path.unit(at: 4) == `Path Tests`.separator)
+            #expect(path.content[4] == `Path Tests`.separator)
             #expect(Path.Scan.last(in: path.content, primary: `Path Tests`.separator) == 4)
             #expect(Path.Scan.last(in: path.content, primary: 0x5C, alt: 0x2F) == 4)
             #expect(Path.Scan.last(in: path.content, primary: 0x3A) == nil)
@@ -180,6 +213,43 @@ import Testing
             path.push(name.view, separator: `Path Tests`.separator)
             path.push(name.view, separator: `Path Tests`.separator)
             #expect(path.string == `Path Tests`.native("/root/child/child"))
+        }
+
+        @Test
+        func `push without a separator joins the units`() throws {
+            var path = try Path.Unique(validating: "a")
+            path.push(("b" as Path).view, separator: nil)
+            #expect(path.string == "ab")
+        }
+
+        @Test
+        func `push within the room keeps the buffer`() throws {
+            var path = try Path.Unique(validating: "abcdef")
+            let before = unsafe UInt(bitPattern: path.view.pointer)
+            path.truncate(to: 3)
+            path.push(("xyz" as Path).view, separator: nil)
+            let after = unsafe UInt(bitPattern: path.view.pointer)
+            #expect(before == after)
+            #expect(path.string == "abcxyz")
+        }
+
+        @Test
+        func `truncating to more than the path holds leaves it whole`() throws {
+            var path = try Path.Unique(validating: "abc")
+            path.truncate(to: 4)
+            #expect(path.string == "abc")
+            path.truncate(to: .max)
+            #expect(path.string == "abc")
+            path.truncate(to: 0)
+            #expect(path.string.isEmpty)
+        }
+
+        @Test
+        func `an empty buffer is adopted`() {
+            let path = unsafe Path.Unique(count: 0) { _ in }
+            let (pointer, count) = unsafe path.take()
+            let again = unsafe Path.Unique(adopting: pointer, count: Cardinal(UInt(count)))
+            #expect(again.string.isEmpty)
         }
 
         @Test

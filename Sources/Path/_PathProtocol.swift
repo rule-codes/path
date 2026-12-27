@@ -16,7 +16,6 @@
 
 #if PATH_AVAILABLE && (os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS) || os(Linux) || os(Android) || os(OpenBSD) || os(Windows) || os(WASI))
 
-    public import Cardinal
     public import Ordinal
 
     extension _PathProtocol where Self: ~Copyable {
@@ -32,7 +31,7 @@
         internal static func _emitted(_ emit: ((Path.Char) -> Void) -> Void) -> Self {
             var count = 0
             emit { _ in count += 1 }
-            return unsafe Self(count: Cardinal(UInt(count))) { base in
+            return unsafe Self(_count: count) { base in
                 var position = count
                 emit { unit in
                     position -= 1
@@ -57,7 +56,7 @@
         @inlinable
         public borrowing func rootless(style: Path.Style) -> Self? {
             let layout = layout(style: style)
-            guard layout.component(from: layout.rootEnd) != nil else { return nil }
+            guard layout._component(from: 0) != nil else { return nil }
             return Self._emitted { put in
                 var walk = layout._walk
                 var written = false
@@ -84,11 +83,7 @@
             var matches = true
             layout._emitNormalized { unit in
                 position -= 1
-                if position < 0 {
-                    matches = false
-                } else if layout.units[position] != unit {
-                    matches = false
-                }
+                if layout._unit(at: position) != unit { matches = false }
             }
             return matches && position == 0
         }
@@ -102,10 +97,9 @@
             let added = other.layout(style: style)
             guard added.kind == nil else { throw .rooted }
             var depth = 0
-            var position = added.rootEnd
-            while let component = added.component(from: position) {
-                position = component.upperBound
-                let range = Int(bitPattern: component.lowerBound)..<Int(bitPattern: component.upperBound)
+            var position = 0
+            while let range = added._component(from: position) {
+                position = range.upperBound
                 if added._isCurrent(range) { continue }
                 if added._isParent(range) {
                     guard depth > 0 else { throw .escapes }
@@ -114,7 +108,7 @@
                 }
                 if style == .windows {
                     var trimmable = true
-                    for index in range where added.units[index] != 0x2E && added.units[index] != 0x20 {
+                    for index in range where added._unit(at: index) != 0x2E && added._unit(at: index) != 0x20 {
                         trimmable = false
                     }
                     guard !trimmable, !added._isDrive(range) else { throw .escapes }
@@ -152,10 +146,10 @@
             components range: Swift::Range<Ordinal>,
             with replacement: borrowing Other,
             style: Path.Style = .native
-        ) -> Self? {
+        ) throws(Path.Components.Error) -> Self? {
             let other = replacement.layout(style: style)
-            precondition(other.kind == nil, "A replacement is a path without a root")
-            return _replacing(range, with: other, style: style)
+            guard other.kind == nil else { throw .rooted }
+            return try _replacing(range, with: other, style: style)
         }
 
         @inlinable
@@ -163,16 +157,16 @@
             _ other: borrowing Other,
             at position: Ordinal,
             style: Path.Style = .native
-        ) -> Self? {
-            replacing(components: position..<position, with: other, style: style)
+        ) throws(Path.Components.Error) -> Self? {
+            try replacing(components: position..<position, with: other, style: style)
         }
 
         @inlinable
         public borrowing func removing(
             components range: Swift::Range<Ordinal>,
             style: Path.Style = .native
-        ) -> Self? {
-            _replacing(range, with: Path.Layout(Swift::Span<Path.Char>(), style: style), style: style)
+        ) throws(Path.Components.Error) -> Self? {
+            try _replacing(range, with: Path.Layout(Swift::Span<Path.Char>(), style: style), style: style)
         }
 
         @inlinable
@@ -180,13 +174,12 @@
             _ range: Swift::Range<Ordinal>,
             with other: borrowing Path.Layout,
             style: Path.Style
-        ) -> Self? {
+        ) throws(Path.Components.Error) -> Self? {
             let layout = layout(style: style)
-            let lower = Int(bitPattern: range.lowerBound)
-            let upper = Int(bitPattern: range.upperBound)
             let count = layout._count(layout._walk)
-            precondition(lower >= 0 && upper <= count, "The components to replace are within the path")
-            if layout.rootEnd == 0, count == upper - lower, other.component(from: other.rootEnd) == nil {
+            guard let upper = Int(exactly: range.upperBound), upper <= count else { throw .outside }
+            let lower = Int(bitPattern: range.lowerBound)
+            if layout._rootLength == 0, lower == 0, upper == count, other._component(from: 0) == nil {
                 return nil
             }
             return Self._emitted { put in

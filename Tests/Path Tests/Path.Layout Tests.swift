@@ -57,6 +57,16 @@
         }
 
         @Test
+        func `a position past the end has no component after it, and the last one before it`() throws {
+            let path = try Path(validating: "a/bc")
+            let layout = path.layout()
+            let far = Ordinal(UInt.max)
+            #expect(layout.component(from: 4) == nil)
+            #expect(layout.component(from: far) == nil)
+            #expect(layout.component(before: far) == 2..<4)
+        }
+
+        @Test
         func `takes units that hold no root as components from the start`() throws {
             #if !os(Windows)
                 let path = try Path(validating: "C:\\a")

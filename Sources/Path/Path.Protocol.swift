@@ -23,20 +23,35 @@
     public import Ordinal
     public import String
 
+    extension UnsafeMutablePointer where Pointee == Path.Char {
+
+        @inlinable
+        @unsafe
+        internal func _fill(from source: UnsafePointer<Path.Char>, count: Int) {
+            unsafe initialize(from: source, count: count)
+        }
+    }
+
     extension _PathProtocol where Self: ~Copyable {
+
+        @inlinable
+        @unsafe
+        internal init(_count count: Int, initializingWith body: (UnsafeMutablePointer<Path.Char>) -> Void) {
+            unsafe self.init(count: Cardinal(UInt(bitPattern: count)), initializingWith: body)
+        }
 
         @inlinable
         public init(copying view: borrowing Path.Borrowed) {
             let pointer = unsafe view.pointer
             let count = view.count
-            unsafe self.init(count: Cardinal(UInt(count))) { unsafe $0.initialize(from: pointer, count: count) }
+            unsafe self.init(_count: count) { unsafe $0._fill(from: pointer, count: count) }
         }
 
         @inlinable
         public init(_ span: Swift::Span<Path.Char>) {
-            unsafe self.init(count: Cardinal(UInt(span.count))) { base in
-                for index in span.indices {
-                    unsafe base[index] = span[index]
+            unsafe self.init(_count: span.count) { base in
+                span.withUnsafeBufferPointer { units in
+                    if let source = units.baseAddress { unsafe base._fill(from: source, count: units.count) }
                 }
             }
         }
@@ -52,31 +67,25 @@
             let prefixCount = prefix.count
             let suffixPointer = unsafe suffix.pointer
             let suffixCount = suffix.count
-            return unsafe Self(count: Cardinal(UInt(prefixCount + gap + suffixCount))) { base in
-                unsafe base.initialize(from: prefixPointer, count: prefixCount)
+            return unsafe Self(_count: prefixCount + gap + suffixCount) { base in
+                unsafe base._fill(from: prefixPointer, count: prefixCount)
                 if let separator {
                     unsafe base[prefixCount] = separator
                 }
-                unsafe (base + prefixCount + gap).initialize(from: suffixPointer, count: suffixCount)
+                unsafe (base + prefixCount + gap)._fill(from: suffixPointer, count: suffixCount)
             }
         }
 
         @inlinable
         public borrowing func prefix(_ count: Cardinal) -> Self {
-            let units = count
-            let count = Int(bitPattern: count)
-            precondition(count >= 0 && count <= view.count)
-            let pointer = unsafe view.pointer
-            return unsafe Self(count: units) { unsafe $0.initialize(from: pointer, count: count) }
+            Self(content.extracting(first: Int(clamping: count)))
         }
 
         @inlinable
-        public borrowing func suffix(from start: Ordinal) -> Self {
-            let start = Int(bitPattern: start)
-            precondition(start >= 0 && start <= view.count)
-            let pointer = unsafe view.pointer + start
-            let count = view.count - start
-            return unsafe Self(count: Cardinal(UInt(count))) { unsafe $0.initialize(from: pointer, count: count) }
+        public borrowing func suffix(from start: Ordinal) -> Self? {
+            let content = content
+            guard let start = Int(exactly: start), start <= content.count else { return nil }
+            return Self(content.extracting(droppingFirst: start))
         }
     }
 
@@ -91,13 +100,6 @@
         }
 
         @inlinable
-        public borrowing func unit(at index: Ordinal) -> Path.Char {
-            let index = Int(bitPattern: index)
-            precondition(index >= 0 && index < view.count)
-            return unsafe view.pointer[index]
-        }
-
-        @inlinable
         public borrowing func isEqual<Other: _PathProtocol & ~Copyable>(to other: borrowing Other) -> Bool {
             let count = view.count
             guard count == other.view.count else { return false }
@@ -108,14 +110,9 @@
 
         @inlinable
         public borrowing func combine(into hasher: inout Hasher) {
-            let count = view.count
-            hasher.combine(count)
-            unsafe hasher.combine(
-                bytes: UnsafeRawBufferPointer(
-                    start: view.pointer,
-                    count: count * MemoryLayout<Path.Char>.stride
-                )
-            )
+            let units = unsafe UnsafeBufferPointer(start: view.pointer, count: view.count)
+            hasher.combine(units.count)
+            unsafe hasher.combine(bytes: UnsafeRawBufferPointer(units))
         }
     }
 

@@ -10,7 +10,7 @@
             into buffer: inout Buffer
         ) where Buffer.Element == Byte {
             let units = path.content
-            buffer.reserveCapacity(buffer.count + units.count * MemoryLayout<Path.Char>.size)
+            buffer.reserveCapacity(Int(clamping: UInt(buffer.count) + UInt(units.bytes.byteCount)))
             for index in units.indices {
                 units[index].bytes(into: &buffer, endianness: .little)
             }

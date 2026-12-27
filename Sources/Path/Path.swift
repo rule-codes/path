@@ -26,6 +26,7 @@
         @unsafe
         public init(count: Cardinal, initializingWith body: (UnsafeMutablePointer<Char>) -> Void) {
             let count = Int(bitPattern: count)
+            precondition(count >= 0 && count < Int.max, "A path and its terminator fit in memory")
             let storage = ManagedBuffer<Int, Char>.create(minimumCapacity: count + 1) { _ in count }
             unsafe storage.withUnsafeMutablePointerToElements { base in
                 unsafe body(base)
@@ -41,7 +42,7 @@
         public var view: Borrowed {
             @_lifetime(borrow self) borrowing get {
                 let base = unsafe _storage.withUnsafeMutablePointerToElements { unsafe UnsafePointer($0) }
-                let view = unsafe Borrowed(base, count: Cardinal(UInt(_storage.header)))
+                let view = unsafe Borrowed(base, count: Cardinal(UInt(bitPattern: count)))
                 return unsafe _overrideLifetime(view, borrowing: self)
             }
         }

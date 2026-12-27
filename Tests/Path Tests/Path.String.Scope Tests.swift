@@ -26,6 +26,21 @@ extension `Path Tests`.`String Scope` {
     }
 
     @Test
+    func `An interior NUL is told apart from every body's error`() {
+        #expect(throws: Path.String.Error<Path.Error>.conversion(.interiorNUL(index: 0))) {
+            try Path.scope("a\0") { (_: borrowing Path.Borrowed) throws(Path.Error) in throw .empty }
+        }
+        #expect(throws: Path.String.Error<Path.Error>.conversion(.interiorNUL(index: 0))) {
+            try Path.scope("a\0") { (_: borrowing Path.Borrowed) throws(Path.String.Error<Path.Error>) in throw .body(.empty) }
+        }
+        #expect(throws: Path.String.Error<Path.Error>.conversion(.interiorNUL(index: 2))) {
+            try Path.scope("a", "b", "c\0") {
+                (_: borrowing Path.Borrowed, _: borrowing Path.Borrowed, _: borrowing Path.Borrowed) throws(Path.Error) in throw .empty
+            }
+        }
+    }
+
+    @Test
     func `A body's error comes out as the body's`() {
         #expect(throws: Path.String.Error<Path.Error>.body(.empty)) {
             try Path.scope("a") { (_: borrowing Path.Borrowed) throws(Path.Error) in throw .empty }

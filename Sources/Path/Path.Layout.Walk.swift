@@ -33,8 +33,7 @@
         @inlinable
         public mutating func component(in layout: borrowing Path.Layout) -> Swift::Range<Ordinal>? {
             cursor = Swift.min(cursor, layout.units.count)
-            guard let range = next(in: layout) else { return nil }
-            return Ordinal(UInt(range.lowerBound))..<Ordinal(UInt(range.upperBound))
+            return next(in: layout).map(Path.Layout._positions)
         }
 
         @inlinable

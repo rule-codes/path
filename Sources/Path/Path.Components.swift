@@ -16,83 +16,55 @@
     extension Path.Components: Swift.BidirectionalCollection {
 
         @inlinable
-        public var startIndex: Int { _firstNonSeparator(from: 0) }
+        public var startIndex: Int { _index(from: 0, separator: false) }
 
         @inlinable
         public var endIndex: Int { path.count }
 
         @inlinable
         public subscript(position: Int) -> Path {
-            let end = _firstSeparator(from: position) ?? endIndex
-            return Path(path.content.extracting(position..<end))
+            precondition(position >= 0 && position < path.count, "The position is an index of the components")
+            return Path(path.content.extracting(position..<_index(from: position, separator: true)))
         }
 
         @inlinable
         public func index(after index: Int) -> Int {
-            let end = _firstSeparator(from: index) ?? endIndex
-            return _firstNonSeparator(from: end)
+            precondition(index >= 0 && index < path.count, "The position is an index of the components")
+            return _index(from: _index(from: index, separator: true), separator: false)
         }
 
         @inlinable
         public func index(before index: Int) -> Int {
-            let end = _lastNonSeparator(before: index)
-            return _lastSeparator(before: end).map { $0 + 1 } ?? 0
+            precondition(index > 0 && index <= path.count, "The position is past the start of the components")
+            return _index(before: _index(before: index, separator: false), separator: true)
         }
     }
 
     extension Path.Components {
 
         @inlinable
-        internal static func _isSeparator(_ unit: Path.Char) -> Bool {
+        internal func _isSeparator(at index: Int) -> Bool? {
+            let content = path.content
+            guard index >= 0, index < content.count else { return nil }
             #if os(Windows)
-                return unit == 0x2F || unit == 0x5C
+                return content[index] == 0x2F || content[index] == 0x5C
             #else
-                return unit == 0x2F
+                return content[index] == 0x2F
             #endif
         }
 
         @inlinable
-        internal func _firstSeparator(from start: Int) -> Int? {
-            let content = path.content
+        internal func _index(from start: Int, separator: Bool) -> Int {
             var index = start
-            while index < content.count {
-                if Self._isSeparator(content[index]) { return index }
-                index += 1
-            }
-            return nil
+            while _isSeparator(at: index) == !separator { index += 1 }
+            return index
         }
 
         @inlinable
-        internal func _firstNonSeparator(from start: Int) -> Int {
-            let content = path.content
-            var index = start
-            while index < content.count {
-                if !Self._isSeparator(content[index]) { return index }
-                index += 1
-            }
-            return content.count
-        }
-
-        @inlinable
-        internal func _lastSeparator(before end: Int) -> Int? {
-            let content = path.content
-            var index = end - 1
-            while index >= 0 {
-                if Self._isSeparator(content[index]) { return index }
-                index -= 1
-            }
-            return nil
-        }
-
-        @inlinable
-        internal func _lastNonSeparator(before end: Int) -> Int {
-            let content = path.content
-            var index = end - 1
-            while index >= 0 {
-                if !Self._isSeparator(content[index]) { return index + 1 }
-                index -= 1
-            }
-            return 0
+        internal func _index(before end: Int, separator: Bool) -> Int {
+            var index = end
+            while index > 0, _isSeparator(at: index - 1) == !separator { index -= 1 }
+            return index
         }
     }
 

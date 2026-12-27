@@ -1,6 +1,5 @@
 #if PATH_AVAILABLE && (os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS) || os(Linux) || os(Android) || os(OpenBSD) || os(Windows) || os(WASI))
 
-    public import Cardinal
     public import String
 
     extension Path {
@@ -30,6 +29,17 @@
     extension _PathProtocol where Self: ~Copyable {
 
         @inlinable
+        internal init(_units units: some Swift::Sequence<Path.Char>, count: Int) {
+            unsafe self.init(_count: count) { base in
+                var index = 0
+                for unit in units {
+                    unsafe base[index] = unit
+                    index += 1
+                }
+            }
+        }
+
+        @inlinable
         public init(validating string: Swift::String) throws(Path.Error) {
             guard !string.isEmpty else { throw .empty }
             #if os(Windows)
@@ -43,21 +53,9 @@
             }
             #if os(Windows)
                 let verbatim = units.starts(with: [0x5C, 0x5C, 0x3F, 0x5C] as [UInt16])
-                unsafe self.init(count: Cardinal(UInt(units.count))) { base in
-                    var index = 0
-                    for unit in units {
-                        unsafe base[index] = !verbatim && unit == 0x2F ? 0x5C : unit
-                        index += 1
-                    }
-                }
+                self.init(_units: units.lazy.map { !verbatim && $0 == 0x2F ? 0x5C : $0 }, count: units.count)
             #else
-                unsafe self.init(count: Cardinal(UInt(units.count))) { base in
-                    var index = 0
-                    for unit in units {
-                        unsafe base[index] = unit
-                        index += 1
-                    }
-                }
+                self.init(_units: units, count: units.count)
             #endif
         }
 

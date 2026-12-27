@@ -128,17 +128,28 @@
                 #expect(("a//b/../c" as Path).normalized == "a/c")
                 #expect(("/a/c" as Path).isNormalized)
                 #expect(!("/a/c/" as Path).isNormalized)
+                #expect(unsafe !Path(count: 0) { _ in }.isNormalized)
             }
 
             @Test
-            func `replaces, inserts and removes components after the root`() {
+            func `replaces, inserts and removes components after the root`() throws {
                 let path: Path = "/a/b/c"
-                #expect(path.replacing(components: 1..<2, with: "x/y" as Path) == "/a/x/y/c")
-                #expect(path.inserting("x" as Path, at: 0) == "/x/a/b/c")
-                #expect(path.inserting("x" as Path, at: 3) == "/a/b/c/x")
-                #expect(path.removing(components: 2..<3) == "/a/b")
-                #expect(path.removing(components: 0..<3) == "/")
-                #expect(("a" as Path).removing(components: 0..<1) == nil)
+                #expect(try path.replacing(components: 1..<2, with: "x/y" as Path) == "/a/x/y/c")
+                #expect(try path.inserting("x" as Path, at: 0) == "/x/a/b/c")
+                #expect(try path.inserting("x" as Path, at: 3) == "/a/b/c/x")
+                #expect(try path.removing(components: 2..<3) == "/a/b")
+                #expect(try path.removing(components: 0..<3) == "/")
+                #expect(try ("a" as Path).removing(components: 0..<1) == nil)
+            }
+
+            @Test
+            func `refuses a replacement with a root, and components the path does not have`() throws {
+                let path: Path = "/a/b"
+                #expect(throws: Path.Components.Error.rooted) { try path.replacing(components: 0..<1, with: "/x" as Path) }
+                #expect(throws: Path.Components.Error.rooted) { try path.inserting("/x" as Path, at: 0) }
+                #expect(throws: Path.Components.Error.outside) { try path.inserting("x" as Path, at: 3) }
+                #expect(throws: Path.Components.Error.outside) { try path.removing(components: 1..<3) }
+                #expect(throws: Path.Components.Error.outside) { try path.removing(components: 0..<Ordinal(UInt.max)) }
             }
 
             @Test

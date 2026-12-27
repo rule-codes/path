@@ -7,9 +7,7 @@
 
         @frozen
         @safe
-        // SAFETY: the path owns `_base` alone: it is `~Copyable`, so one value at a time reaches the buffer,
-        // and a value sent to another thread takes the buffer with it.
-        public struct Unique: ~Copyable, @unchecked Sendable {
+        public struct Unique: ~Copyable {
 
             @usableFromInline
             internal var _base: UnsafeMutablePointer<Char>
@@ -40,6 +38,7 @@
         @unsafe
         public init(count: Cardinal, initializingWith body: (UnsafeMutablePointer<Path.Char>) -> Void) {
             let count = Int(bitPattern: count)
+            precondition(count >= 0 && count < Int.max, "A path and its terminator fit in memory")
             let base = UnsafeMutablePointer<Path.Char>.allocate(capacity: count + 1)
             unsafe body(base)
             unsafe base[count] = String::String.terminator
@@ -52,7 +51,7 @@
         @inlinable
         public var view: Path.Borrowed {
             @_lifetime(borrow self) borrowing get {
-                let view = unsafe Path.Borrowed(UnsafePointer(_base), count: Cardinal(UInt(_count)))
+                let view = unsafe Path.Borrowed(UnsafePointer(_base), count: Cardinal(UInt(bitPattern: _count)))
                 return unsafe _overrideLifetime(view, borrowing: self)
             }
         }
@@ -64,9 +63,10 @@
         @unsafe
         public init(adopting pointer: UnsafeMutablePointer<Path.Char>, count: Cardinal) {
             let count = Int(bitPattern: count)
-            #if DEBUG
-                precondition(unsafe pointer[count] == String::String.terminator)
-            #endif
+            precondition(
+                unsafe count >= 0 && pointer[count] == String::String.terminator,
+                "An adopted buffer ends in a terminator"
+            )
             unsafe self.init(_base: pointer, count: count, capacity: count)
         }
 
@@ -89,9 +89,10 @@
         @inlinable
         public mutating func push(_ suffix: borrowing Path.Borrowed, separator: Path.Char?) {
             let gap = separator == nil ? 0 : 1
-            let total = _count + gap + suffix.count
+            let start = _count + gap
+            let total = start + suffix.count
             if total > _capacity {
-                let capacity = Swift::max(total, _capacity * 2)
+                let capacity = Swift::max(total, _capacity &* 2)
                 let base = UnsafeMutablePointer<Path.Char>.allocate(capacity: capacity + 1)
                 unsafe base.moveInitialize(from: _base, count: _count)
                 unsafe _base.deallocate()
@@ -101,16 +102,14 @@
             if let separator {
                 unsafe _base[_count] = separator
             }
-            unsafe (_base + _count + gap).initialize(from: suffix.pointer, count: suffix.count)
+            unsafe (_base + start)._fill(from: suffix.pointer, count: suffix.count)
             _count = total
             unsafe _base[_count] = String::String.terminator
         }
 
         @inlinable
         public mutating func truncate(to count: Cardinal) {
-            let count = Int(bitPattern: count)
-            precondition(count >= 0 && count <= _count)
-            _count = count
+            _count = Swift::min(Int(clamping: count), _count)
             unsafe _base[_count] = String::String.terminator
         }
     }

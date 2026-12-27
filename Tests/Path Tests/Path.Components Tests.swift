@@ -38,6 +38,14 @@ import Testing
         }
 
         @Test
+        func `the end is where the last component is found, and holds none itself`() throws {
+            let components = Path.Components(try Path(validating: "a/b"))
+            #expect(components.index(before: components.endIndex) == 2)
+            #expect(components[2].string == "b")
+            #expect(components.index(after: 2) == components.endIndex)
+        }
+
+        @Test
         func `a literal is a path`() {
             let path: Path = "a/b"
             #if os(Windows)
