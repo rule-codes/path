@@ -1,364 +1,350 @@
 [
   {
     "place": "Sources/Path Foundation Integration/Foundation.URL.swift init unseen",
-    "digest": "d2c2f3895a46a753-e2f07bcc6ea4e0c1",
+    "digest": "10adb51cb0c6a7c9-286363536e4a2ee0",
     "claim": "safe",
     "reason": "Foundation's URL(filePath:) takes every string and has no condition. It is handed path.string, the decoded units of the path.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path+Binary.Serializable.swift serialize arithmetic",
-    "digest": "891606bb0940fdd3-c723edc53f81c963",
+    "digest": "5c8651f7621d9405-0e8af2e350b6fb8b",
     "claim": "safe",
     "reason": "Each side is a count converted from an Int, so at most Int.max; two of those fit in a UInt, and Int(clamping:) around the sum takes every UInt.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path+Binary.Serializable.swift serialize conversion",
-    "digest": "303d7a6b4a37be95-c723edc53f81c963",
+    "digest": "6e77964fb153168b-0e8af2e350b6fb8b",
     "claim": "safe",
     "reason": "byteCount of the span that path.content gives is the size of units that stand in memory, which is never negative.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Components.swift _index arithmetic",
-    "digest": "c60561e71a48c974-8aab50b9ad71f02a",
+    "digest": "8fd64d4642730a7e-c46560433028d943",
     "claim": "safe",
     "reason": "The loop goes on only where _isSeparator(at: index) is not nil, and its guard gives nil from content.count on, so index is below a count, and one more fits.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Components.swift index precondition",
-    "digest": "e3ce15434b53cf80-1364cb91a4c908ef",
+    "digest": "454c3ceea5242f4a-269961419ab2f40a",
     "claim": "precondition",
     "reason": "Swift's Collection fixes the signature of index(after:), which can neither fail nor return nothing. The exit test 'the next component is asked from a position of the path' holds the first positions that stop on both sides.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Components.swift index precondition",
-    "digest": "68e56ce2ee2262c6-4e25cb86659acf84",
+    "digest": "836aeceba271e33d-43be6522dd414d3d",
     "claim": "precondition",
     "reason": "Swift's BidirectionalCollection fixes the signature of index(before:), which can neither fail nor return nothing. The exit test 'the component before is asked from past the start, and at most from the end' holds the first positions that stop on both sides.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Components.swift subscript index",
-    "digest": "6d8762a1b47815ae-0f43e12ea73cb7d0",
+    "digest": "b73d8a17a2a1f9cc-204c6c2de529a6ef",
     "claim": "safe",
     "reason": "The precondition above keeps position in 0..<path.count, and _index(from:separator:) starts there and only rises while _isSeparator(at:) finds a unit, so it ends at most at path.count, the count of path.content.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Components.swift subscript precondition",
-    "digest": "20849b79b5490fc5-0f43e12ea73cb7d0",
+    "digest": "c6c2e63a726c4dae-204c6c2de529a6ef",
     "claim": "precondition",
     "reason": "Swift's Collection fixes the signature of the subscript, which can neither fail nor return nothing for a position the collection does not have. The exit test 'a component stands at a position of the path' holds the first positions that stop on both sides.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Components.swift subscript range",
-    "digest": "13daf6f467614341-0f43e12ea73cb7d0",
+    "digest": "9eb9fb22ddb90b57-204c6c2de529a6ef",
     "claim": "safe",
     "reason": "_index(from:separator:) starts at position and only adds to it, so its result is never below position.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Extension.swift init precondition",
-    "digest": "12b2a25b3857bd43-02f1cbe6d1dd68d2",
+    "digest": "a9544b285c22e8b7-4f841887ebbd00ac",
     "claim": "precondition",
     "reason": "Swift's ExpressibleByStringLiteral fixes the signature, which can neither fail nor return nothing. The initializer that throws is the way to check a text first; the exit test 'a literal is a valid path, stem or extension' holds the empty text that stops.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Layout.swift _component index",
-    "digest": "6cafd2273e767f17-036de2ece5a215eb",
+    "digest": "03b5441f7ba5d430-c479366a2c816abb",
     "claim": "safe",
     "reason": "start is the greater of the position and _rootLength, which is never negative, and only rises; the loop tests start < units.count before each read.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Layout.swift _component index",
-    "digest": "2a9fe69dfdc08788-036de2ece5a215eb",
+    "digest": "47f44e0c4325253a-c479366a2c816abb",
     "claim": "safe",
     "reason": "end starts at start, which is not negative, and only rises; the loop tests end < units.count before each read.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Layout.swift _component index",
-    "digest": "e2abe0e264a542c7-fa49cab8ced80fcd",
+    "digest": "75e4bc8a75449f9d-2d3ee257d9b3cf1d",
     "claim": "safe",
     "reason": "The loop tests end > root, which is never negative, so end - 1 is not negative. end starts at position and only falls, and each caller hands over at most units.count: component(before:) takes the smaller of the two, and a Walk's cursor starts at units.count and only falls.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Layout.swift _component index",
-    "digest": "e692875f2b0dfa7d-fa49cab8ced80fcd",
+    "digest": "99967633e8886e29-2d3ee257d9b3cf1d",
     "claim": "safe",
     "reason": "The loop tests start > root, which is never negative, so start - 1 is not negative; start begins at end, which is at most units.count, and only falls.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Layout.swift _component range",
-    "digest": "c0069583cb02040e-036de2ece5a215eb",
+    "digest": "e57b6f8c2319cc32-c479366a2c816abb",
     "claim": "safe",
     "reason": "In _component(from:), end starts at start and only rises.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Layout.swift _component range",
-    "digest": "1663c9768788ec44-fa49cab8ced80fcd",
+    "digest": "8bd3822753b56401-2d3ee257d9b3cf1d",
     "claim": "safe",
     "reason": "In _component(before:), start begins at end and only falls.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Layout.swift _emit index",
-    "digest": "ca16af381cc7ffc7-4c88a6fed92a6495",
+    "digest": "0d613cea048f7937-00a0bf262f83c579",
     "claim": "safe",
     "reason": "index starts at range.upperBound and the loop tests index > range.lowerBound before it takes 1, so it stays in the range, which _component(from:) or _component(before:) of the same layout gave and which lies in 0..<units.count.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Layout.swift _positions conversion",
-    "digest": "5423dfbaf939ecb7-8c410d13722901dd",
+    "digest": "5423dfbaf939ecb7-e9d306225ad387ba",
     "claim": "safe",
     "reason": "Every caller hands over a range of _component(from:) or _component(before:), at once or through Walk.next(in:). Both start it at or after _rootLength, which is never negative.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Layout.swift _positions conversion",
-    "digest": "176aef5d03216118-8c410d13722901dd",
+    "digest": "176aef5d03216118-e9d306225ad387ba",
     "claim": "safe",
     "reason": "Every caller hands over a range of _component(from:) or _component(before:), at once or through Walk.next(in:). It ends after its start, which is at or after _rootLength, which is never negative.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Layout.swift _positions range",
-    "digest": "a6b5aca15c2c519f-8c410d13722901dd",
+    "digest": "a6b5aca15c2c519f-e9d306225ad387ba",
     "claim": "safe",
     "reason": "The bounds are those of one Swift Range, whose lower bound is at most its upper bound, and the conversion of each keeps their order.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Layout.swift _rootUnit index",
-    "digest": "2183ed77d70624e9-987ec50b3ccd8e76",
+    "digest": "e3636aef69bb9504-6a8569ef8a9dfe86",
     "claim": "safe",
     "reason": "_emitRoot and _hasSameRoot, the only callers, hand over an index from 0 to below _rootLength, and the initializer of Path.Layout sets rootEnd to no more than units.count: each literal it takes has a test of units.count before it, and each step after it too.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Layout.swift _unit arithmetic",
-    "digest": "315a5db6e33ccb6a-e2f8e1a8d7c95786",
+    "digest": "32df4de52bf47608-c8f4deb5f66797b0",
     "claim": "safe",
     "reason": "Every caller has tested offset against range.count, so the sum is below range.upperBound, which is an Int.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Layout.swift _unit index",
-    "digest": "69cb9db38b2664a3-e2f8e1a8d7c95786",
+    "digest": "666c1b30844ac37f-c8f4deb5f66797b0",
     "claim": "safe",
     "reason": "Every caller hands over a range that _component(from:) or _component(before:) of the same layout gave, which lies in 0..<units.count, and an offset it has tested against range.count: _isCurrent, _isParent, _isDrive and _equal.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Layout.swift init conversion",
-    "digest": "d32ba5dc00402b57-c70ce3eefeec910c",
+    "digest": "987b602a107878c7-ad8f11ef117fb618",
     "claim": "safe",
     "reason": "length starts at 0 in this initializer and is only set to a literal above 0 or raised by 1, so it is never negative.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Protocol.swift _fill precondition",
-    "digest": "b4cd81eebee134fe-d15337991ad2528e",
+    "digest": "ce9d2bb01f95f4ab-559ce461433bc076",
     "claim": "safe",
     "reason": "The target is new to its callers: init(copying:), init(_:) and joining fill the memory that init(_count:initializingWith:) hands them, which was allocated for this path, and Path.Unique.push fills the room after its own units, which a borrowed suffix cannot reach while push holds the path inout. count is the count of a view or a span, never negative.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Protocol.swift init call",
-    "digest": "a2b190f50ee880c8-3cd7b9902a2a15bb",
+    "digest": "823df607c9d5fd1b-f41d56fd6714eaa9",
     "claim": "safe",
     "reason": "Each caller hands over a number of units that already stand in memory: the count of a view, a span or a string's units, the sum of two such counts and a separator in joining, or in _emitted the units counted one at a time. That is never negative and far below Int.max.",
     "writer": 10021
   },
   {
-    "place": "Sources/Path/Path.Protocol.swift prefix index",
-    "digest": "ded77871a6e92f67-c31d7aee8f31c855",
-    "claim": "safe",
-    "reason": "extracting(first:) takes every number that is not negative and gives the whole span where the span has fewer; Int(clamping:) of a Cardinal is never negative.",
-    "writer": 10021
-  },
-  {
-    "place": "Sources/Path/Path.Protocol.swift suffix index",
-    "digest": "1a2442542757fd9b-c31d7aee8f31c855",
-    "claim": "safe",
-    "reason": "The guard above keeps start at most content.count, and Int(exactly:) of an Ordinal is never negative.",
-    "writer": 10021
-  },
-  {
     "place": "Sources/Path/Path.Scan.swift last index",
-    "digest": "b955bb2e6229d9fb-afe6fddb73556be8",
+    "digest": "9e0b30b7b9359cd4-f0ab09d61f3d8b5b",
     "claim": "safe",
     "reason": "i starts at bytes.count, and the loop tests i > 0 before it takes 1, so i stays in 0..<bytes.count.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Small.swift init call",
-    "digest": "684c08cff4a7092b-db7b781e6800d1f3",
+    "digest": "f236e79cd02a808b-65154fcbd820c623",
     "claim": "precondition",
     "reason": "The condition belongs to this declaration, which is marked @unsafe: the count and one unit for the terminator have to fit in an Int, as no memory is larger, and the protocol's signature cannot fail. The exit test 'a path has room for its terminator' holds the first counts that stop.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Small.swift init precondition",
-    "digest": "2a442ff8afea2b2f-db7b781e6800d1f3",
+    "digest": "08a7906624cccadc-65154fcbd820c623",
     "claim": "precondition",
     "reason": "The condition belongs to this declaration, which is marked @unsafe: the count and one unit for the terminator have to fit in an Int, as no memory is larger, and the protocol's signature cannot fail. The exit test 'a path has room for its terminator' holds the first counts that stop.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Small.swift view call",
-    "digest": "99ba0d0be331f848-1c5006ba935ed688",
+    "digest": "ea7ef92986f3f807-9932d42fe8d9198f",
     "claim": "safe",
     "reason": "This line runs only where _spill is nil, which init(count:initializingWith:) sets where count < capacity. It made the units as an InlineArray of terminators, and the body writes the count units before that place, so the unit at _count is the terminator, and _count is not negative by the precondition there.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Stem.swift init precondition",
-    "digest": "63312d58bdf6eef4-ff751866ac4f10c8",
+    "digest": "b599b49ed17e1c4e-c9fec791db82e830",
     "claim": "precondition",
     "reason": "Swift's ExpressibleByStringLiteral fixes the signature, which can neither fail nor return nothing. The initializer that throws is the way to check a text first; the exit test 'a literal is a valid path, stem or extension' holds the empty text that stops.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.String.swift _allocateBuffer precondition",
-    "digest": "5cd36bb1bd84384c-f000757c563f4f7d",
+    "digest": "69509a5dd4c374ce-f1d24ad8717be45a",
     "claim": "safe",
     "reason": "count is counted one unit at a time from 0 by the loop above, over a string that stands in memory, so count + 1 is above 0 and far below Int.max.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.String.swift _allocateTerminatedArray arithmetic",
-    "digest": "7a15bbeb8881541c-b041470b444cc989",
+    "digest": "e2293193a41765e2-abbd3f6ebc1c2d9c",
     "claim": "safe",
     "reason": "The loop above reads each unit that is added here one at a time, so the sum cannot come near Int.max: that many reads take centuries. It starts at 0 and never falls.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.String.swift _allocateTerminatedArray arithmetic",
-    "digest": "a1b6c2bb3afba02a-b041470b444cc989",
+    "digest": "bb29610998120be1-abbd3f6ebc1c2d9c",
     "claim": "safe",
     "reason": "view.count is the number of units of one string, which stands in memory and which the loop above has read whole, so one more fits.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.String.swift _allocateTerminatedArray arithmetic",
-    "digest": "62c0149f88293a1c-b041470b444cc989",
+    "digest": "92efde8d7f26db71-abbd3f6ebc1c2d9c",
     "claim": "safe",
     "reason": "slots is strings.count + 1, and each string of the array in memory takes at least 16 bytes, twice the stride of a pointer, so the product is below the size of memory.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.String.swift _allocateTerminatedArray arithmetic",
-    "digest": "04fd05232e36ecf5-b041470b444cc989",
+    "digest": "4106552e4994c385-abbd3f6ebc1c2d9c",
     "claim": "safe",
     "reason": "pointerBytes is below the size of memory, and units was counted by a loop that read each unit, one at a time, so the sum stays far below Int.max.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.String.swift _allocateTerminatedArray arithmetic",
-    "digest": "77f740fabc4e3885-b041470b444cc989",
+    "digest": "0e258af04ce18e29-abbd3f6ebc1c2d9c",
     "claim": "safe",
     "reason": "units was counted by a loop that read each unit, one at a time, and the stride of a unit is 1 or 2, so the product stays far below Int.max.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.String.swift _allocateTerminatedArray unseen",
-    "digest": "d4579c3b21921f5e-b041470b444cc989",
+    "digest": "e16875f68f28b62f-abbd3f6ebc1c2d9c",
     "claim": "safe",
     "reason": "byteCount is above 0, as slots is at least 1 and units is not negative, and the alignment is that of a pointer, a power of two.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.String.swift _allocateTerminatedArray unseen",
-    "digest": "cd069e46bc219c9e-b041470b444cc989",
+    "digest": "9b0e18871ac66a81-abbd3f6ebc1c2d9c",
     "claim": "safe",
     "reason": "raw was allocated above with the alignment of a pointer and with room for slots pointers, pointerBytes, and nothing was bound to it before; slots is at least 1.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.String.swift _allocateTerminatedArray unseen",
-    "digest": "335f8bd7e9a41375-b041470b444cc989",
+    "digest": "e651eaf80c2b3640-abbd3f6ebc1c2d9c",
     "claim": "safe",
     "reason": "The block has units more units after its pointerBytes, by the byteCount it was allocated with; a unit asks for no larger alignment than a pointer, and units is not negative.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.String.swift _view call",
-    "digest": "d6dbdb2276ac18bf-b5a06f52e91442ec",
+    "digest": "9019bf272b4bd506-c419fda472c1479f",
     "claim": "safe",
     "reason": "Every caller, in Path.String.Scope, hands over what _allocateBuffer gave: a buffer whose unit at count it set to 0, the terminator, and a count of units that is not negative.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Unique.swift init precondition",
-    "digest": "44f636af635ec1b0-f684f595204cf9ae",
+    "digest": "92ad0b39e68a8b12-c3a3d102c9f143f2",
     "claim": "precondition",
     "reason": "The condition belongs to this declaration, which is marked @unsafe: the count and one unit for the terminator have to fit in an Int, as no memory is larger, and the protocol's signature cannot fail. The exit test 'a path has room for its terminator' holds the first counts that stop.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Unique.swift init precondition",
-    "digest": "eb9ed41f8b7f0228-f684f595204cf9ae",
+    "digest": "fe824e1813643db5-c3a3d102c9f143f2",
     "claim": "safe",
     "reason": "The precondition above keeps count in 0..<Int.max, so count + 1 is from 1 to Int.max; the stride of a unit is 1, or 2 on Windows. More than there is memory is memory exhausted.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Unique.swift init precondition",
-    "digest": "3c2e82a5aaa515ef-62a5be07d0244fe5",
+    "digest": "ec8c4d4a5d1f53ae-4dcab8d9c5132db1",
     "claim": "precondition",
     "reason": "The condition belongs to this declaration, which is marked @unsafe: the caller hands over a buffer that ends in a terminator at count. The exit test 'an adopted buffer ends in a terminator' holds a buffer without one.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Unique.swift push arithmetic",
-    "digest": "b9f3caf28463594b-c459599b249d6963",
+    "digest": "4b7d5bef811fbfd0-02aa6b51015ddadd",
     "claim": "safe",
     "reason": "_count is the number of units of a buffer that stands in memory, and gap is 0 or 1, so the sum fits.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Unique.swift push arithmetic",
-    "digest": "fc7dc327cbd0ec45-c459599b249d6963",
+    "digest": "9ddf7ad61059cfff-02aa6b51015ddadd",
     "claim": "safe",
     "reason": "start and suffix.count are each at most one more than the units of a buffer that stands in memory, so the sum is far below Int.max.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Unique.swift push arithmetic",
-    "digest": "5931b1d97786fe79-c459599b249d6963",
+    "digest": "25846685ac06b5db-02aa6b51015ddadd",
     "claim": "safe",
     "reason": "capacity is the greater of total and twice _capacity. Each is at most the sum of two buffers that stand in memory and 1, far below Int.max.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Unique.swift push precondition",
-    "digest": "c7a0560182b8ad39-c459599b249d6963",
+    "digest": "61aeb5542cdda2ce-02aa6b51015ddadd",
     "claim": "safe",
     "reason": "capacity is the greater of total, which is above _capacity and so not negative, and twice _capacity. Both are far below Int.max, for each is at most the sum of two buffers that stand in memory and 1.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Unique.swift push precondition",
-    "digest": "7daae7481789c0b6-c459599b249d6963",
+    "digest": "0db2a92100084e58-02aa6b51015ddadd",
     "claim": "safe",
     "reason": "_count is never negative: each initializer sets it to a count it has tested or counted from 0, push raises it, and truncate(to:) sets it to the smaller of itself and a clamped Cardinal. The new buffer has room for more than _capacity units.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.Unique.swift view call",
-    "digest": "f8938049e318dfa2-40b09365760282e7",
+    "digest": "5ed6850f67bdbd79-37ff437eadb8ed35",
     "claim": "safe",
     "reason": "Each initializer, push and truncate leave a terminator at _base[_count] and a _count that is not negative: init(count:initializingWith:) writes it, init(adopting:count:) tests it, push and truncate write it last.",
     "writer": 10021
@@ -372,84 +358,70 @@
   },
   {
     "place": "Sources/Path/Path.swift init precondition",
-    "digest": "bada2b3c3e8a547d-b29efea8585787f5",
+    "digest": "20795e9ac21bbff7-54c5e9fd509932e1",
     "claim": "precondition",
     "reason": "The condition belongs to this declaration, which is marked @unsafe: the count and one unit for the terminator have to fit in an Int, as no memory is larger, and the protocol's signature cannot fail. The exit test 'a path has room for its terminator' holds the first counts that stop.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.swift init precondition",
-    "digest": "8b093c24650f0cdb-02d9ca05b42802f1",
+    "digest": "04687804398f9300-0ef08bdaa2ee3c52",
     "claim": "precondition",
     "reason": "Swift's ExpressibleByStringLiteral fixes the signature, which can neither fail nor return nothing. The initializer that throws is the way to check a text first; the exit test 'a literal is a valid path, stem or extension' holds the empty text that stops.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/Path.swift init unseen",
-    "digest": "9b6e27814935635b-b29efea8585787f5",
+    "digest": "b522eb0b369ad8ba-54c5e9fd509932e1",
     "claim": "safe",
     "reason": "minimumCapacity is count + 1, which the precondition above keeps from 1 to Int.max. The closure gives the header, count, and does nothing else.",
     "writer": 10021
   },
   {
-    "place": "Sources/Path/Path.swift init unseen",
-    "digest": "dd2b8c5f1efaa480-b29efea8585787f5",
-    "claim": "safe",
-    "reason": "withUnsafeMutablePointerToElements calls its closure with the start of the elements and has no condition; the storage was made above with room for count + 1 units, and base[count] is the last of them.",
-    "writer": 10021
-  },
-  {
     "place": "Sources/Path/Path.swift view call",
-    "digest": "c607a2e9d557bce3-06e1ff12627a03fa",
+    "digest": "b5fbef00c5240739-4992a28c638b888e",
     "claim": "safe",
     "reason": "init(count:initializingWith:), the only initializer that sets _storage, writes the terminator at base[count] after its body has run and sets the header to that count, which its precondition keeps from being negative; nothing writes either after it.",
     "writer": 10021
   },
   {
-    "place": "Sources/Path/Path.swift view unseen",
-    "digest": "08fe0483f82a306b-06e1ff12627a03fa",
-    "claim": "safe",
-    "reason": "withUnsafeMutablePointerToElements calls its closure with the start of the elements and has no condition; the closure only turns the pointer into one that reads.",
-    "writer": 10021
-  },
-  {
     "place": "Sources/Path/_PathProtocol.swift _emitted arithmetic",
-    "digest": "40382085b6999fa2-dbe8c0f938ff88dd",
+    "digest": "146919ab1e52d7d0-fe36dfc11b167ce7",
     "claim": "safe",
     "reason": "The number is counted one unit or component at a time from 0, over units that stand in memory, so it stays far below Int.max: emit hands over each unit of the new path once.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/_PathProtocol.swift _emitted arithmetic",
-    "digest": "c870e1cb47ecebb7-dbe8c0f938ff88dd",
+    "digest": "36deb4f4bdbd6fb2-fe36dfc11b167ce7",
     "claim": "safe",
     "reason": "position starts at count, the number of units the first call of emit handed over. The second call reads the same layouts, which are borrowed and do not change, so it hands over as many and position ends at 0.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/_PathProtocol.swift appending arithmetic",
-    "digest": "b22a019e1817186f-6309f22b7b2a885f",
+    "digest": "08e191ad5696d7d1-f874fb0086dc83e8",
     "claim": "safe",
     "reason": "The number is counted one unit or component at a time from 0, over units that stand in memory, so it stays far below Int.max: depth rises at most once for each component of added.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/_PathProtocol.swift isNormalized arithmetic",
-    "digest": "b7160fe30c0aedbb-2eed364ba94e563e",
+    "digest": "5e5067f306e6ce04-441daa9640a3d5d4",
     "claim": "safe",
     "reason": "position starts at the number of units of the layout and falls by 1 for each unit _emitNormalized hands over, which are read one at a time from units in memory, so it stays far above Int.min. _unit(at:) gives nil for a position below 0.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/_PathProtocol.swift route arithmetic",
-    "digest": "43170810f1f129e0-37e24f23171b9325",
+    "digest": "ef7d639ae41a66b0-ed00b513861838bd",
     "claim": "safe",
     "reason": "originCount is a count and so not negative, and shared is not negative either: it starts as the smaller of two counts and is only set to index, which the loop keeps at 0 or above. The difference of two such numbers fits.",
     "writer": 10021
   },
   {
     "place": "Sources/Path/_PathProtocol.swift route arithmetic",
-    "digest": "613d81ff75f92555-37e24f23171b9325",
+    "digest": "f4d4a8d68a533ccf-ed00b513861838bd",
     "claim": "safe",
     "reason": "The number is counted one unit or component at a time from 0, over units that stand in memory, so it stays far below Int.max: climbs starts at the number of components to climb and rises at most once for each component of target.",
     "writer": 10021
