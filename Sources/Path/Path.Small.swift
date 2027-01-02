@@ -7,7 +7,7 @@
 
         @frozen
         @safe
-        public struct Small<let capacity: Int>: Sendable {
+        public struct Small<let capacity: Int> {
 
             @usableFromInline
             internal var _inline: InlineArray<capacity, Char>
