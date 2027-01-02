@@ -20,6 +20,7 @@ let package = Package(
             name: "Path Foundation Integration",
             targets: ["Path Foundation Integration"]
         ),
+        .library(name: "Path Test Support", targets: ["Path Test Support"]),
     ],
     dependencies: [
         .package(
@@ -78,6 +79,15 @@ let package = Package(
             name: "Path Foundation Integration",
             dependencies: [.target(name: "Path")]
         ),
+        .target(
+            name: "Path Test Support",
+            dependencies: [
+                .target(name: "Path"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "String Test Support", package: "string"),
+            ],
+            path: "Tests/Support"
+        ),
         .testTarget(
             name: "Path Foundation Integration Tests",
             dependencies: [.target(name: "Path Foundation Integration")]
@@ -85,6 +95,7 @@ let package = Package(
         .testTarget(
             name: "Path Tests",
             dependencies: [
+                .target(name: "Path Test Support"),
                 .product(name: "Binary", package: "binary"),
                 .product(name: "Binary Standard Library Integration", package: "binary"),
                 .product(name: "Ownership", package: "ownership"),
